@@ -75,6 +75,7 @@ def _relevant_error_lines(lines: list[str]) -> str:
 class InstallerWindow(Adw.ApplicationWindow):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        self.set_title(APP_NAME)
         self.set_default_size(600, 680)
         self.set_size_request(360, 480)
         self.conversion: Conversion | None = None
