@@ -112,15 +112,16 @@ def test_makepkg_cleanup_stays_in_workdir(tmp_path):
     assert _snapshot(outside) == before
 
 
+SECOND_GROUPS = [gid for gid in os.getgroups() if gid != os.getgid()]
+
+
 @pytest.mark.slow
 @pytest.mark.skipif(not has_makepkg(), reason="makepkg not available")
+@pytest.mark.skipif(not SECOND_GROUPS, reason="the user belongs to no second group a chown could reach")
 def test_ownership_stays_in_workdir(make_deb, tmp_path):
     """Guards: security refusal: restoring an owner cannot chown a file through a swapped package link."""
-    groups = [gid for gid in os.getgroups() if gid != os.getgid()]
-    if not groups:
-        pytest.skip("the user belongs to no second group to chown to")
     user = pwd.getpwuid(os.getuid()).pw_name
-    group = grp.getgrgid(groups[0]).gr_name
+    group = grp.getgrgid(SECOND_GROUPS[0]).gr_name
     outside = _outside(tmp_path)
     before = _snapshot(outside)
     entries = [

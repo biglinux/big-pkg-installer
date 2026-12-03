@@ -39,6 +39,7 @@ def prepare_tree(
     root.mkdir(parents=True, exist_ok=True)
     argv = [sys.executable, "-P", "-m", "big_pkg_installer.prepare", CONFINED, str(package.absolute()), str(root), arch]
     proc = confined_process(argv, root, {**os.environ, "PYTHONPATH": str(APP_DIR)})
+    assert proc.stdout is not None  # confined_process pipes it
     output = []
     for line in proc.stdout:
         if cancelled and cancelled():
@@ -54,7 +55,8 @@ def prepare_tree(
     try:
         result = json.loads(output[-1])
     except (IndexError, ValueError):
-        raise DebError("".join(output).strip() or f"exit code {proc.returncode}") from None
+        # an unexpected exception: its traceback ends with the line that names it
+        raise DebError(output[-1].strip() if output else f"exit code {proc.returncode}") from None
     if "error" in result:
         raise DebError(result["error"])
     extracted = result["extracted"]
@@ -93,8 +95,8 @@ def main(argv: list[str]) -> int:
 def _confined_main(package: str, root: str, arch: str) -> int:
     try:
         result = _prepare_here(Path(package), Path(root), arch)
-    except Exception as exc:  # noqa: BLE001 - the parent raises it again as DebError
-        print(json.dumps({"error": str(exc) or type(exc).__name__}))
+    except (DebError, OSError) as exc:
+        print(json.dumps({"error": str(exc)}))
         return 1
     print(json.dumps(result))
     return 0
