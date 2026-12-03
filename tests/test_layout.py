@@ -67,3 +67,22 @@ def test_conflicting_files_keep_usr_version(tmp_path):
     report, _ = normalize_layout(tmp_path, "x86_64")
     assert (tmp_path / "usr/bin/x").read_text() == "new"
     assert report.conflicts == ["usr/bin/x"]
+
+
+def test_dir_linked_from_usr_moves_there(tmp_path):
+    make(tmp_path, "bin/tool", "real")
+    (tmp_path / "usr").mkdir()
+    os.symlink("../bin", tmp_path / "usr/bin")
+    normalize_layout(tmp_path, "x86_64")
+    assert not (tmp_path / "usr/bin").is_symlink()
+    assert (tmp_path / "usr/bin/tool").read_text() == "real"
+    assert not (tmp_path / "bin").exists()
+
+
+def test_retarget_follows_links_in_target(tmp_path):
+    make(tmp_path, "usr/lib64/vendor/libreal.so", "real")
+    (tmp_path / "usr/lib64/vendor/sub").mkdir()
+    os.symlink("vendor/sub", tmp_path / "usr/lib64/alias")
+    os.symlink("alias/../libreal.so", tmp_path / "usr/lib64/link.so")
+    normalize_layout(tmp_path, "x86_64")
+    assert (tmp_path / "usr/lib/link.so").read_text() == "real"

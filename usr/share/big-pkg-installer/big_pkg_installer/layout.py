@@ -70,6 +70,7 @@ def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str
     report = LayoutReport()
     rules = merge_rules(arch)
     root_s = str(root)
+    root_real = os.path.realpath(root_s)
     path_map: dict[str, str] = {}
 
     for rel in DEBIAN_ONLY:
@@ -101,7 +102,9 @@ def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str
         target = os.readlink(os.path.join(root_s, rel))
         if target.startswith("/"):
             continue
-        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(rel), target))
+        # Follow the links on the way as the kernel does, so "alias/../x" keeps its meaning.
+        target_dir = os.path.realpath(os.path.join(root_s, posixpath.dirname(rel), posixpath.dirname(target)))
+        resolved = os.path.relpath(os.path.join(target_dir, posixpath.basename(target)), root_real)
         if resolved.startswith(".."):
             continue
         new_resolved = map_path(resolved, rules)
@@ -114,7 +117,15 @@ def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str
             continue
         if src == triplet_dir:
             triplet_children = sorted(os.listdir(src_full))
-        _merge_dir(src_full, os.path.join(root_s, dst), root_s, report)
+        dst_full = os.path.join(root_s, dst)
+        if os.path.exists(dst_full) and os.path.samefile(src_full, dst_full):
+            # The package already links dst to src; merging would compare each file with itself.
+            if not os.path.islink(dst_full):
+                continue
+            os.unlink(dst_full)
+            os.rename(src_full, dst_full)
+        else:
+            _merge_dir(src_full, dst_full, root_s, report)
         report.moved[src] = dst
 
     for new_rel, (old_target, target) in new_targets.items():
