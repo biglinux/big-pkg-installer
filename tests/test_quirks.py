@@ -39,19 +39,23 @@ def test_apply_files(tmp_path):
     assert (tmp_path / "usr/bin/pjeOffice").stat().st_mode & 0o111
 
 
-def test_file_edits_stay_inside_package_tree(tmp_path):
-    """Guards: security refusal: a package's own link cannot carry a quirk's edit out."""
+def test_added_file_replaces_link(tmp_path):
+    """Guards: security refusal: a quirk's file replaces a link the package ships instead of writing through it."""
     outside = tmp_path / "outside"
-    (outside / "doc").mkdir(parents=True)
-    (outside / "doc/old").write_text("keep")
+    outside.write_text("keep")
     root = tmp_path / "root"
-    root.mkdir()
-    os.symlink(str(outside), root / "usr")
-    quirk = Quirk(
-        name="x",
-        remove_files=["usr/doc/old"],
-        add_file=[{"path": "usr/doc/new", "content": "planted"}],
-    )
-    quirk.apply_files(root)
-    assert (outside / "doc/old").read_text() == "keep"
-    assert not (outside / "doc/new").exists()
+    (root / "usr/bin").mkdir(parents=True)
+    os.symlink(outside, root / "usr/bin/pjeOffice")
+    quirk_for("pje-office").apply_files(root)
+    assert outside.read_text() == "keep"
+    assert not (root / "usr/bin/pjeOffice").is_symlink()
+    assert "pjeOffice.jar" in (root / "usr/bin/pjeOffice").read_text()
+
+
+def test_pruning_stops_at_link(tmp_path):
+    (tmp_path / "etc/profiles").mkdir(parents=True)
+    (tmp_path / "etc/profiles/chatgpt").write_text("profile")
+    os.symlink("profiles", tmp_path / "etc/apparmor.d")
+    quirk_for("chatgpt").apply_files(tmp_path)
+    assert not (tmp_path / "etc/profiles/chatgpt").exists()
+    assert (tmp_path / "etc/apparmor.d").is_symlink()

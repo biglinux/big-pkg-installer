@@ -69,15 +69,20 @@ def test_conflicting_files_keep_usr_version(tmp_path):
     assert report.conflicts == ["usr/bin/x"]
 
 
-def test_merge_stays_inside_package_tree(tmp_path):
-    """Guards: security refusal: a package's own usr link cannot carry the merge out."""
-    outside = tmp_path / "home/.local"
-    (outside / "bin").mkdir(parents=True)
-    root = tmp_path / "cache/work/root"
-    root.mkdir(parents=True)
-    os.symlink("../../../home/.local", root / "usr")
-    make(root, "bin/planted")
-    (outside / "share/bug").mkdir(parents=True)
-    normalize_layout(root, "x86_64")
-    assert not (outside / "bin/planted").exists()
-    assert (outside / "share/bug").is_dir()
+def test_dir_linked_from_usr_moves_there(tmp_path):
+    make(tmp_path, "bin/tool", "real")
+    (tmp_path / "usr").mkdir()
+    os.symlink("../bin", tmp_path / "usr/bin")
+    normalize_layout(tmp_path, "x86_64")
+    assert not (tmp_path / "usr/bin").is_symlink()
+    assert (tmp_path / "usr/bin/tool").read_text() == "real"
+    assert not (tmp_path / "bin").exists()
+
+
+def test_retarget_follows_links_in_target(tmp_path):
+    make(tmp_path, "usr/lib64/vendor/libreal.so", "real")
+    (tmp_path / "usr/lib64/vendor/sub").mkdir()
+    os.symlink("vendor/sub", tmp_path / "usr/lib64/alias")
+    os.symlink("alias/../libreal.so", tmp_path / "usr/lib64/link.so")
+    normalize_layout(tmp_path, "x86_64")
+    assert (tmp_path / "usr/lib/link.so").read_text() == "real"

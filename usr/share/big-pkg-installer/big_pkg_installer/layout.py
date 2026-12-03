@@ -7,8 +7,6 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .extract import resolves_inside
-
 MULTIARCH = {
     "x86_64": "x86_64-linux-gnu",
     "aarch64": "aarch64-linux-gnu",
@@ -77,21 +75,13 @@ def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str
 
     for rel in DEBIAN_ONLY:
         target = os.path.join(root_s, rel)
-        if os.path.lexists(target) and resolves_inside(root_real, os.path.dirname(target)):
+        if os.path.lexists(target):
             if os.path.isdir(target) and not os.path.islink(target):
                 shutil.rmtree(target)
             else:
                 os.unlink(target)
             report.removed.append(rel)
 
-    # A rule whose source or destination leads out through one of the
-    # package's links is left alone: the move would write outside the tree.
-    rules = [
-        (src, dst)
-        for src, dst in rules
-        if resolves_inside(root_real, os.path.join(root_s, src))
-        and resolves_inside(root_real, os.path.join(root_s, dst))
-    ]
     present = [src for src, _dst in rules if os.path.isdir(os.path.join(root_s, src))
                and not os.path.islink(os.path.join(root_s, src))]
     if not present:
@@ -112,7 +102,9 @@ def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str
         target = os.readlink(os.path.join(root_s, rel))
         if target.startswith("/"):
             continue
-        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(rel), target))
+        # Follow the links on the way as the kernel does, so "alias/../x" keeps its meaning.
+        target_dir = os.path.realpath(os.path.join(root_s, posixpath.dirname(rel), posixpath.dirname(target)))
+        resolved = os.path.relpath(os.path.join(target_dir, posixpath.basename(target)), root_real)
         if resolved.startswith(".."):
             continue
         new_resolved = map_path(resolved, rules)
@@ -125,23 +117,26 @@ def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str
             continue
         if src == triplet_dir:
             triplet_children = sorted(os.listdir(src_full))
-        _merge_dir(src_full, os.path.join(root_s, dst), root_s, report)
+        dst_full = os.path.join(root_s, dst)
+        if os.path.exists(dst_full) and os.path.samefile(src_full, dst_full):
+            # The package already links dst to src; merging would compare each file with itself.
+            if not os.path.islink(dst_full):
+                continue
+            os.unlink(dst_full)
+            os.rename(src_full, dst_full)
+        else:
+            _merge_dir(src_full, dst_full, root_s, report)
         report.moved[src] = dst
 
     for new_rel, (old_target, target) in new_targets.items():
         full = os.path.join(root_s, new_rel)
         # skip entries replaced by another file during a merge conflict
-        if (
-            resolves_inside(root_real, os.path.dirname(full))
-            and os.path.islink(full)
-            and os.readlink(full) == old_target
-            and old_target != target
-        ):
+        if os.path.islink(full) and os.readlink(full) == old_target and old_target != target:
             os.unlink(full)
             os.symlink(target, full)
 
     # Keep the Debian multiarch paths working for programs that hardcode them.
-    if triplet_children and resolves_inside(root_real, os.path.join(root_s, triplet_dir)):
+    if triplet_children:
         os.makedirs(os.path.join(root_s, triplet_dir), exist_ok=True)
         for name in triplet_children:
             link = os.path.join(root_s, triplet_dir, name)

@@ -15,9 +15,9 @@ from .deps import DependencyReport, compute_dependencies
 from .elf import host_arch
 from .i18n import _
 from .installer import DesktopEntry, FileConflicts, check_conflicts, desktop_entries
-from .layout import normalize_layout
 from .package import Package, open_package
 from .pkgbuild import PackageSpec, run_makepkg, write_build_dir, write_portable
+from .prepare import prepare_tree
 from .quirks import Quirk, quirk_for
 from .scripts import SCRIPTS_MARKER
 from .version import PacmanVersion, to_pacman_name
@@ -162,7 +162,8 @@ def convert(
     try:
         cb.step("extract")
         cb.log(_("Extracting {name}…").format(name=deb.path.name))
-        extracted = deb.extract(root, progress=cb.progress, cancelled=cb.cancelled)
+        tree = prepare_tree(deb.path, root, target_arch, progress=cb.progress, cancelled=cb.cancelled)
+        extracted = tree.extracted
         if extracted.skipped:
             conversion.warnings.append(
                 _("Ignored unsafe or special entries: {list}").format(list=", ".join(extracted.skipped[:5]))
@@ -170,13 +171,13 @@ def convert(
         cb.check()
 
         cb.step("layout")
-        report, path_map = normalize_layout(root, target_arch)
+        report, path_map = tree.layout, tree.path_map
         for src, dst in report.moved.items():
             cb.log(f"/{src} → /{dst}")
         for rel in report.conflicts:
             conversion.warnings.append(_("Duplicate file kept from /usr: /{path}").format(path=rel))
         conversion.removed_paths = list(report.removed)
-        for change in conversion.quirk.apply_files(root):
+        for change in tree.changes:
             cb.log(change)
             if change.startswith("removed "):
                 conversion.removed_paths.append(change.split(" ", 1)[1])
@@ -248,7 +249,7 @@ def convert(
             listed = ", ".join(f"{p} ({o})" for p, o in list(conversion.conflicts.owned.items())[:5])
             conversion.warnings.append(_("Files already owned by other packages: {list}").format(list=listed))
         if portable_dir is not None:
-            write_portable(conversion.spec, deb.path, portable_dir, conversion.removed_paths)
+            write_portable(conversion.spec, deb.path, portable_dir)
         cb.check()
         if not build:
             return conversion

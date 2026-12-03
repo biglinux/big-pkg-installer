@@ -93,3 +93,17 @@ def test_settings_roundtrip(tmp_path, monkeypatch):
     (tmp_path / "big-pkg-installer" / "settings.json").write_text("{broken")
     assert Settings.load() == Settings()
     assert json.loads(json.dumps({"ok": 1}))
+
+
+def test_menu_entries_read_only_inside_tree(tmp_path):
+    """Guards: security refusal: links in the package's menu folder."""
+    root = tmp_path / "pkg"
+    apps = root / "usr/share/applications"
+    apps.mkdir(parents=True)
+    (apps / "demo.desktop").write_text("[Desktop Entry]\nType=Application\nName=Demo\n", encoding="utf-8")
+    outside = tmp_path / "user.desktop"
+    outside.write_text("[Desktop Entry]\nType=Application\nName=Outside\n", encoding="utf-8")
+    (apps / "outside.desktop").symlink_to(outside)
+    (apps / "zero.desktop").symlink_to("/dev/zero")
+
+    assert [entry.name for entry in installer.desktop_entries(root)] == ["Demo"]

@@ -20,12 +20,25 @@ class DesktopEntry:
     hidden: bool
 
 
+MAX_DESKTOP_ENTRY_BYTES = 1 << 20
+
+
 def desktop_entries(root: Path) -> list[DesktopEntry]:
+    """The menu entries the package's tree ships. Its links come from the
+    package, so only regular files inside the tree are read."""
     entries = []
+    tree = root.resolve()
     apps = root / "usr/share/applications"
-    if not apps.is_dir():
+    if not apps.resolve().is_relative_to(tree) or not apps.is_dir():
         return entries
     for path in sorted(apps.rglob("*.desktop")):
+        try:
+            target = path.resolve()
+            readable = target.is_relative_to(tree) and target.is_file() and target.stat().st_size <= MAX_DESKTOP_ENTRY_BYTES
+        except (OSError, RuntimeError):
+            continue
+        if not readable:
+            continue
         parser = configparser.RawConfigParser(strict=False, interpolation=None)
         parser.optionxform = str
         try:
