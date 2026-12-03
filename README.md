@@ -143,6 +143,10 @@ big-pkg-installer -n -o ~/packages app.rpm         # build ~/packages/app-rpm-*.
 big-pkg-installer -P app_amd64.deb                 # export ./app-deb/PKGBUILD
 ```
 
+An exported PKGBUILD rebuilds the package from the original file with
+big-pkg-installer's own confined extraction and layout steps, so building it
+needs big-pkg-installer installed.
+
 The historic `-u`, `-s` and `-w` options are accepted and ignored: no local
 database needs to be updated any more.
 

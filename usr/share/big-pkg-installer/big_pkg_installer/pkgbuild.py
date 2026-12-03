@@ -9,7 +9,7 @@ from pathlib import Path
 from . import PROJECT_URL
 from .confine import confined_process
 from .i18n import _
-from .layout import merge_rules
+from .prepare import APP_DIR
 from .version import PacmanVersion
 
 PACKAGE_OPTIONS = ("!strip", "!debug", "!zipman", "!purge", "!lto", "!libtool", "!staticlibs", "emptydirs")
@@ -87,24 +87,20 @@ def write_build_dir(spec: PackageSpec, workdir: Path) -> None:
         (workdir / f"{spec.pkgname}.install").write_text(spec.install)
 
 
-def write_portable(spec: PackageSpec, deb_path: Path, dest: Path, removed: list[str]) -> Path:
-    """AUR-style PKGBUILD that rebuilds the package from the .deb file."""
+def write_portable(spec: PackageSpec, deb_path: Path, dest: Path) -> Path:
+    """AUR-style PKGBUILD that rebuilds the package from the .deb file with this program's confined steps."""
     dest.mkdir(parents=True, exist_ok=True)
     debfile = deb_path.name
     text = _header(spec)
+    text += "makedepends=('big-pkg-installer')\n"
     text += f"source=({shlex.quote(debfile)})\n"
     text += "sha256sums=('SKIP')\n"
     text += "noextract=(" + shlex.quote(debfile) + ")\n"
     text += "\npackage() {\n"
-    text += f'    bsdtar -xOf "$srcdir/{debfile}" "data.tar*" | bsdtar -xpf - -C "$pkgdir"\n'
-    text += '    cd "$pkgdir"\n'
-    for src, dst in merge_rules(spec.arch):
-        text += (
-            f"    if [[ -d {src} && ! -L {src} ]]; then mkdir -p {dst}; "
-            f"cp -a --remove-destination {src}/. {dst}/; rm -rf {src}; fi\n"
-        )
-    for path in removed:
-        text += f"    rm -rf {shlex.quote(path)}\n"
+    text += (
+        f"    PYTHONPATH={shlex.quote(str(APP_DIR))} python3 -P -m big_pkg_installer.prepare"
+        f' "$srcdir"/{shlex.quote(debfile)} "$pkgdir" "$CARCH"\n'
+    )
     text += _chown_lines(spec)
     text += "}\n"
     (dest / "PKGBUILD").write_text(text)

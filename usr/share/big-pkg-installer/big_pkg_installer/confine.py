@@ -12,6 +12,8 @@ from pathlib import Path
 def confined_process(argv: list[str], writable: Path, env: dict[str, str]) -> subprocess.Popen[str]:
     """Start ``argv`` in ``writable`` with no network; stdout and stderr come merged, one line at a time."""
     path = str(writable)
+    # Under fakeroot (an exported PKGBUILD) the preload would make bwrap take itself for root.
+    env = {name: value for name, value in env.items() if name != "LD_PRELOAD"}
     sandbox = [
         "bwrap",
         "--ro-bind", "/", "/",

@@ -249,7 +249,7 @@ def convert(
             listed = ", ".join(f"{p} ({o})" for p, o in list(conversion.conflicts.owned.items())[:5])
             conversion.warnings.append(_("Files already owned by other packages: {list}").format(list=listed))
         if portable_dir is not None:
-            write_portable(conversion.spec, deb.path, portable_dir, conversion.removed_paths)
+            write_portable(conversion.spec, deb.path, portable_dir)
         cb.check()
         if not build:
             return conversion

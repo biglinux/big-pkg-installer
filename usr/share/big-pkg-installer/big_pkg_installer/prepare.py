@@ -16,6 +16,8 @@ from .quirks import quirk_for
 
 APP_DIR = Path(__file__).resolve().parent.parent
 PROGRESS = "progress "
+# first argument of the process started inside the sandbox
+CONFINED = "--confined"
 
 
 @dataclass
@@ -35,7 +37,7 @@ def prepare_tree(
 ) -> PreparedTree:
     """Turn ``package`` into the tree pacman will install for ``arch``, in a sandbox that can write only ``root``."""
     root.mkdir(parents=True, exist_ok=True)
-    argv = [sys.executable, "-P", "-m", "big_pkg_installer.prepare", str(package.absolute()), str(root), arch]
+    argv = [sys.executable, "-P", "-m", "big_pkg_installer.prepare", CONFINED, str(package.absolute()), str(root), arch]
     proc = confined_process(argv, root, {**os.environ, "PYTHONPATH": str(APP_DIR)})
     output = []
     for line in proc.stdout:
@@ -76,7 +78,19 @@ def _prepare_here(package: Path, root: Path, arch: str) -> dict:
 
 
 def main(argv: list[str]) -> int:
+    """``PACKAGE ROOT ARCH``: the package() step of an exported PKGBUILD."""
+    if argv[0] == CONFINED:
+        return _confined_main(*argv[1:])
     package, root, arch = argv
+    try:
+        prepare_tree(Path(package), Path(root), arch)
+    except DebError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    return 0
+
+
+def _confined_main(package: str, root: str, arch: str) -> int:
     try:
         result = _prepare_here(Path(package), Path(root), arch)
     except Exception as exc:  # noqa: BLE001 - the parent raises it again as DebError
