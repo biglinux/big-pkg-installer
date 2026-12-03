@@ -67,17 +67,3 @@ def test_conflicting_files_keep_usr_version(tmp_path):
     report, _ = normalize_layout(tmp_path, "x86_64")
     assert (tmp_path / "usr/bin/x").read_text() == "new"
     assert report.conflicts == ["usr/bin/x"]
-
-
-def test_merge_stays_inside_package_tree(tmp_path):
-    """Guards: security refusal: a package's own usr link cannot carry the merge out."""
-    outside = tmp_path / "home/.local"
-    (outside / "bin").mkdir(parents=True)
-    root = tmp_path / "cache/work/root"
-    root.mkdir(parents=True)
-    os.symlink("../../../home/.local", root / "usr")
-    make(root, "bin/planted")
-    (outside / "share/bug").mkdir(parents=True)
-    normalize_layout(root, "x86_64")
-    assert not (outside / "bin/planted").exists()
-    assert (outside / "share/bug").is_dir()

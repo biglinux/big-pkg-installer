@@ -2,12 +2,12 @@
 
 import os
 import shlex
-import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import PROJECT_URL
+from .confine import confined_process
 from .i18n import _
 from .layout import merge_rules
 from .version import PacmanVersion
@@ -151,11 +151,11 @@ def run_makepkg(
         "LOGDEST": str(workdir),
         "PKGEXT": ".pkg.tar.zst",
         "PACKAGER": f"big-pkg-installer <{PROJECT_URL}>",
+        # The sandbox maps only the user's own id, so a real chown fails with EINVAL; fakeroot records owners anyway.
+        "FAKEROOTDONTTRYCHOWN": "1",
     }
     cmd = ["makepkg", "--config", str(conf), "-f", "-d", "--noconfirm", "--noprogressbar", "--nocolor"]
-    proc = subprocess.Popen(
-        cmd, cwd=workdir, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1
-    )
+    proc = confined_process(cmd, workdir, env)
     output = []
     for line in proc.stdout:
         output.append(line)

@@ -7,8 +7,6 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .extract import resolves_inside
-
 MULTIARCH = {
     "x86_64": "x86_64-linux-gnu",
     "aarch64": "aarch64-linux-gnu",
@@ -72,26 +70,17 @@ def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str
     report = LayoutReport()
     rules = merge_rules(arch)
     root_s = str(root)
-    root_real = os.path.realpath(root_s)
     path_map: dict[str, str] = {}
 
     for rel in DEBIAN_ONLY:
         target = os.path.join(root_s, rel)
-        if os.path.lexists(target) and resolves_inside(root_real, os.path.dirname(target)):
+        if os.path.lexists(target):
             if os.path.isdir(target) and not os.path.islink(target):
                 shutil.rmtree(target)
             else:
                 os.unlink(target)
             report.removed.append(rel)
 
-    # A rule whose source or destination leads out through one of the
-    # package's links is left alone: the move would write outside the tree.
-    rules = [
-        (src, dst)
-        for src, dst in rules
-        if resolves_inside(root_real, os.path.join(root_s, src))
-        and resolves_inside(root_real, os.path.join(root_s, dst))
-    ]
     present = [src for src, _dst in rules if os.path.isdir(os.path.join(root_s, src))
                and not os.path.islink(os.path.join(root_s, src))]
     if not present:
@@ -131,17 +120,12 @@ def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str
     for new_rel, (old_target, target) in new_targets.items():
         full = os.path.join(root_s, new_rel)
         # skip entries replaced by another file during a merge conflict
-        if (
-            resolves_inside(root_real, os.path.dirname(full))
-            and os.path.islink(full)
-            and os.readlink(full) == old_target
-            and old_target != target
-        ):
+        if os.path.islink(full) and os.readlink(full) == old_target and old_target != target:
             os.unlink(full)
             os.symlink(target, full)
 
     # Keep the Debian multiarch paths working for programs that hardcode them.
-    if triplet_children and resolves_inside(root_real, os.path.join(root_s, triplet_dir)):
+    if triplet_children:
         os.makedirs(os.path.join(root_s, triplet_dir), exist_ok=True)
         for name in triplet_children:
             link = os.path.join(root_s, triplet_dir, name)

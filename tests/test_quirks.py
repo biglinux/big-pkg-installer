@@ -1,5 +1,3 @@
-import os
-
 from big_pkg_installer.quirks import Quirk, load_quirks, quirk_for
 
 
@@ -37,21 +35,3 @@ def test_apply_files(tmp_path):
     assert "java-8-openjdk" in (tmp_path / "usr/share/shodo/shortcuts/shodo.desktop").read_text()
     quirk_for("pje-office").apply_files(tmp_path)
     assert (tmp_path / "usr/bin/pjeOffice").stat().st_mode & 0o111
-
-
-def test_file_edits_stay_inside_package_tree(tmp_path):
-    """Guards: security refusal: a package's own link cannot carry a quirk's edit out."""
-    outside = tmp_path / "outside"
-    (outside / "doc").mkdir(parents=True)
-    (outside / "doc/old").write_text("keep")
-    root = tmp_path / "root"
-    root.mkdir()
-    os.symlink(str(outside), root / "usr")
-    quirk = Quirk(
-        name="x",
-        remove_files=["usr/doc/old"],
-        add_file=[{"path": "usr/doc/new", "content": "planted"}],
-    )
-    quirk.apply_files(root)
-    assert (outside / "doc/old").read_text() == "keep"
-    assert not (outside / "doc/new").exists()

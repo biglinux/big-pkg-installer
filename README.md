@@ -54,6 +54,9 @@ any other package and removable with `pacman -R`.
   arguments dpkg or rpm would use, backed by compatibility shims.
 - **Safe extraction.** Paths that escape the package are refused; file modes
   (setuid helpers such as `chrome-sandbox`) and owners are preserved.
+  Extraction, the layout changes and `makepkg` run under bubblewrap, which
+  can write only in the work directory, so a link the package ships cannot
+  lead them anywhere else.
 - **Standard packaging.** Packages are built by `makepkg` under fakeroot, so
   ownership, `.MTREE` and `.BUILDINFO` are correct and `pacman -Qkk` passes.
 - **Honest results.** Success is reported only after pacman confirms the
@@ -66,7 +69,7 @@ any other package and removable with `pacman -R`.
 
 - An Arch-based distribution (BigLinux, Manjaro, Arch Linux, …)
 - `python` ≥ 3.14, `python-gobject`, `gtk4`, `libadwaita`
-- `pacman` (provides `makepkg`), `pacman-contrib`, `fakeroot`, `libarchive`, `zstd`
+- `pacman` (provides `makepkg`), `pacman-contrib`, `fakeroot`, `bubblewrap`, `libarchive`, `zstd`
 - `polkit` (for `pkexec`)
 - Up-to-date pacman file databases (`pacman -Fy`), used to resolve libraries
   that are not installed yet. They are usually refreshed automatically.

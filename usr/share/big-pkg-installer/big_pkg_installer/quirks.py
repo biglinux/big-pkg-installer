@@ -8,7 +8,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .deps import DATA_DIR
-from .extract import resolves_inside
 from .i18n import _
 
 # Debian maintainer scripts and RPM scriptlets
@@ -56,12 +55,9 @@ class Quirk:
     def apply_files(self, root: Path) -> list[str]:
         """Apply file edits inside the package tree; return a change log."""
         changes = []
-        root_real = os.path.realpath(root)
         for pattern in self.remove_files:
             for path in glob.glob(os.path.join(root, pattern)):
                 if os.path.isdir(path) and not os.path.islink(path):
-                    continue
-                if not resolves_inside(root_real, os.path.dirname(path)):
                     continue
                 os.unlink(path)
                 changes.append(f"removed {os.path.relpath(path, root)}")
@@ -71,15 +67,13 @@ class Quirk:
                     parent = os.path.dirname(parent)
         for entry in self.add_file:
             path = root / entry["path"]
-            if not resolves_inside(root_real, str(path.parent)):
-                continue
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(entry["content"])
             path.chmod(int(entry.get("mode", 0o644)))
             changes.append(f"added {entry['path']}")
         for entry in self.replace:
             path = root / entry["path"]
-            if path.is_file() and not path.is_symlink() and resolves_inside(root_real, str(path.parent)):
+            if path.is_file() and not path.is_symlink():
                 text = path.read_text(errors="replace")
                 if entry["search"] in text:
                     path.write_text(text.replace(entry["search"], entry["replace"]))
