@@ -33,16 +33,22 @@ def normalize_member(name: str) -> str | None:
     return norm
 
 
+def resolves_inside(root: str, path: str) -> bool:
+    """Whether ``path``, every link in it followed, stays under ``root``.
+
+    ``root`` is already resolved. A package can ship a link anywhere, so each
+    later step that writes or deletes in its tree checks the path first.
+    """
+    real = os.path.realpath(path)
+    return real == root or real.startswith(root + os.sep)
+
+
 class SafeWriter:
     def __init__(self, root: Path):
         root.mkdir(parents=True, exist_ok=True)
         self.root = os.path.realpath(root)
         self.result = ExtractResult()
         self._dir_modes: list[tuple[str, int, float]] = []
-
-    def _inside(self, path: str) -> bool:
-        real = os.path.realpath(path)
-        return real == self.root or real.startswith(self.root + os.sep)
 
     def _prepare(self, name: str, owner: tuple[str, str] | None) -> str | None:
         """Validate ``name`` and return the destination path (or None)."""
@@ -54,7 +60,7 @@ class SafeWriter:
             return None
         dest = os.path.join(self.root, rel)
         parent = os.path.dirname(dest)
-        if not self._inside(parent):
+        if not resolves_inside(self.root, parent):
             self.result.skipped.append(name)
             return None
         os.makedirs(parent, exist_ok=True)
@@ -100,7 +106,7 @@ class SafeWriter:
             return
         target_rel = normalize_member(target_name)
         target = os.path.join(self.root, target_rel or "")
-        if target_rel and os.path.isfile(target) and self._inside(target):
+        if target_rel and os.path.isfile(target) and resolves_inside(self.root, target):
             self._clear(dest)
             os.link(target, dest)
         else:
