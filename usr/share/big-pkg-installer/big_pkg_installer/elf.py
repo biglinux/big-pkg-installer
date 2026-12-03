@@ -53,6 +53,25 @@ def host_arch() -> str:
     return {"armv7l": "armv7h", "amd64": "x86_64", "arm64": "aarch64"}.get(machine, machine)
 
 
+# Debian's names for pacman's architectures. The dpkg shim in scripts.py
+# answers the same in sh, on the machine that installs the package.
+_DEBIAN_ARCH = {
+    "x86_64": "amd64",
+    "aarch64": "arm64",
+    "armv7h": "armhf",
+    "i686": "i386",
+    "i586": "i386",
+    "i486": "i386",
+    "ppc64le": "ppc64el",
+}
+
+
+def debian_arch() -> str:
+    """This machine's architecture as dpkg names it."""
+    arch = host_arch()
+    return _DEBIAN_ARCH.get(arch, arch)
+
+
 def is_elf(path: str) -> bool:
     try:
         with open(path, "rb") as f:

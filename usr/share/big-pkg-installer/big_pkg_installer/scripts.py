@@ -40,7 +40,7 @@ case "$1" in
     --print-architecture)
         case "$(uname -m)" in
             x86_64) echo amd64 ;; aarch64) echo arm64 ;; armv7l) echo armhf ;;
-            i?86) echo i386 ;; *) uname -m ;;
+            i?86) echo i386 ;; ppc64le) echo ppc64el ;; *) uname -m ;;
         esac ;;
     -L|--listfiles) pacman -Qlq "$2" 2>/dev/null ;;
     -l|--list|-s|--status|-S|--search) exit 1 ;;

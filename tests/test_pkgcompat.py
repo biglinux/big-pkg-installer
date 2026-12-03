@@ -4,6 +4,7 @@ import shutil
 import pytest
 
 from big_pkg_installer import pkgcompat
+from big_pkg_installer.elf import debian_arch
 from big_pkg_installer.pkgcompat import Style, render_help, render_plan, translate
 
 needs_pacman = pytest.mark.skipif(not shutil.which("pacman"), reason="pacman not available")
@@ -182,7 +183,7 @@ def test_dpkg_compare_versions(args, code):
 
 def test_dpkg_print_architecture(capsys):
     assert pkgcompat.dpkg_silent(["--print-architecture"]) == 0
-    assert capsys.readouterr().out.strip() in ("amd64", "arm64", "armhf", "i386", "riscv64")
+    assert capsys.readouterr().out.strip() == debian_arch()
 
 
 def test_main_dry_run(monkeypatch, capsys, user_with_pamac):

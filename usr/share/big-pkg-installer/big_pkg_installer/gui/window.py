@@ -4,7 +4,6 @@ welcome → details → (preparing) → dependencies → authentication →
 installing → success | failure, plus invalid / unreadable / incompatible.
 """
 
-import platform
 import shutil
 import subprocess
 import threading
@@ -15,7 +14,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 from .. import installer, pacman
 from ..converter import Callbacks, Conversion, ConversionError, compatible, convert, inspect
 from ..debfile import Cancelled, DebError
-from ..elf import host_arch
+from ..elf import debian_arch, host_arch
 from ..i18n import _, ngettext
 from ..settings import Settings
 from .dialogs import APP_NAME, LogDialog
@@ -41,7 +40,6 @@ from .widgets import (
 )
 
 PKEXEC_DISMISSED = (126, 127)
-DEBIAN_ARCH = {"x86_64": "amd64", "aarch64": "arm64", "armv7h": "armhf", "i686": "i386", "riscv64": "riscv64"}
 CONVERT_STEPS = ("extract", "layout", "deps", "scripts", "build")
 
 
@@ -388,7 +386,7 @@ class InstallerWindow(Adw.ApplicationWindow):
 
     def _page_incompatible(self, conv: Conversion) -> Gtk.Widget:
         deb = conv.deb
-        host = DEBIAN_ARCH.get(host_arch(), platform.machine()) if deb.kind == "deb" else host_arch()
+        host = debian_arch() if deb.kind == "deb" else host_arch()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         box.append(status_icon("warning", "dialog-warning-symbolic"))
         box.append(label(_("Incompatible package"), "title-2"))

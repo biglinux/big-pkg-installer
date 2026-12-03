@@ -512,8 +512,6 @@ def _orphans() -> list[str]:
     return result.stdout.split()
 
 
-DEBIAN_ARCH = {"x86_64": "amd64", "aarch64": "arm64", "armv7l": "armhf", "i686": "i386", "riscv64": "riscv64"}
-
 _VERCMP_OPS = {
     "lt": lambda r: r < 0, "<<": lambda r: r < 0, "le": lambda r: r <= 0, "<=": lambda r: r <= 0,
     "eq": lambda r: r == 0, "=": lambda r: r == 0, "ne": lambda r: r != 0,
@@ -523,13 +521,11 @@ _VERCMP_OPS = {
 
 def dpkg_silent(args: list[str]) -> int:
     """dpkg --print-architecture / --compare-versions, as scripts expect."""
-    import platform
-
+    from .elf import debian_arch
     from .version import to_pacman_version
 
     if args[0] == "--print-architecture":
-        machine = platform.machine()
-        print(DEBIAN_ARCH.get(machine, machine))
+        print(debian_arch())
         return 0
     if len(args) != 4 or args[2] not in _VERCMP_OPS:
         print("dpkg: error: --compare-versions takes three arguments: <version> <relation> <version>", file=sys.stderr)
