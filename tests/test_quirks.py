@@ -1,3 +1,5 @@
+import os
+
 from big_pkg_installer.quirks import Quirk, load_quirks, quirk_for
 
 
@@ -35,3 +37,25 @@ def test_apply_files(tmp_path):
     assert "java-8-openjdk" in (tmp_path / "usr/share/shodo/shortcuts/shodo.desktop").read_text()
     quirk_for("pje-office").apply_files(tmp_path)
     assert (tmp_path / "usr/bin/pjeOffice").stat().st_mode & 0o111
+
+
+def test_added_file_replaces_link(tmp_path):
+    """Guards: security refusal: a quirk's file replaces a link the package ships instead of writing through it."""
+    outside = tmp_path / "outside"
+    outside.write_text("keep")
+    root = tmp_path / "root"
+    (root / "usr/bin").mkdir(parents=True)
+    os.symlink(outside, root / "usr/bin/pjeOffice")
+    quirk_for("pje-office").apply_files(root)
+    assert outside.read_text() == "keep"
+    assert not (root / "usr/bin/pjeOffice").is_symlink()
+    assert "pjeOffice.jar" in (root / "usr/bin/pjeOffice").read_text()
+
+
+def test_pruning_stops_at_link(tmp_path):
+    (tmp_path / "etc/profiles").mkdir(parents=True)
+    (tmp_path / "etc/profiles/chatgpt").write_text("profile")
+    os.symlink("profiles", tmp_path / "etc/apparmor.d")
+    quirk_for("chatgpt").apply_files(tmp_path)
+    assert not (tmp_path / "etc/profiles/chatgpt").exists()
+    assert (tmp_path / "etc/apparmor.d").is_symlink()

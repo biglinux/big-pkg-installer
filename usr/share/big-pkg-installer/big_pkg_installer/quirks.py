@@ -62,12 +62,14 @@ class Quirk:
                 os.unlink(path)
                 changes.append(f"removed {os.path.relpath(path, root)}")
                 parent = os.path.dirname(path)
-                while parent != str(root) and not os.listdir(parent):
+                while parent != str(root) and not os.path.islink(parent) and not os.listdir(parent):
                     os.rmdir(parent)
                     parent = os.path.dirname(parent)
         for entry in self.add_file:
             path = root / entry["path"]
             path.parent.mkdir(parents=True, exist_ok=True)
+            # a link the package ships at the path is replaced, not written through
+            path.unlink(missing_ok=True)
             path.write_text(entry["content"])
             path.chmod(int(entry.get("mode", 0o644)))
             changes.append(f"added {entry['path']}")
