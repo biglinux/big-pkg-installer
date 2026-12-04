@@ -103,9 +103,29 @@ class PayloadReader(io.RawIOBase):
         buffer[: len(data)] = data
         return len(data)
 
-    def drain(self) -> None:
+    def drain(self, tick: Callable[[], None]) -> None:
+        """Read to the end, calling ``tick`` after each MiB: padding after the
+        archive can decompress to far more than the archive itself."""
         while self.read(1 << 20):
-            pass
+            tick()
+
+
+def drain_tick(
+    raw: "_Slice",
+    size: int,
+    progress: Callable[[float], None] | None,
+    cancelled: Callable[[], bool] | None,
+) -> Callable[[], None]:
+    """The :meth:`PayloadReader.drain` callback of an extraction: its cancel
+    check and its progress through the ``size`` compressed bytes."""
+
+    def tick() -> None:
+        if cancelled and cancelled():
+            raise Cancelled()
+        if progress:
+            progress(raw.consumed / max(size, 1))
+
+    return tick
 
 
 def _decompressor(name: str, raw):
@@ -305,7 +325,7 @@ def extract_data(
                         writer.hardlink(info.name, info.linkname, owner)
                     else:
                         writer.skip(info.name)
-            stream.drain()
+            stream.drain(drain_tick(raw, member.size, progress, cancelled))
     if progress:
         progress(1.0)
     return writer.finish()

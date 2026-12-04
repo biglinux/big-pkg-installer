@@ -4,6 +4,8 @@ import stat
 import pytest
 
 from big_pkg_installer.debfile import DebError, extract_data, open_deb, parse_control
+from big_pkg_installer.extract import Cancelled
+from conftest import CONTROL, _ar, _tar_bytes, default_entries
 
 
 def test_parse_control_multiline():
@@ -101,3 +103,17 @@ def test_damaged_payload_is_refused(make_deb, tmp_path, compression):
 
     with pytest.raises(DebError, match="truncated or corrupted"):
         extract_data(open_deb(bad), tmp_path / "root")
+
+
+def test_cancel_reaches_padding_after_archive(tmp_path):
+    """Compressed padding after the tar's end is read with the cancel check, not past it."""
+    import lzma
+
+    data = lzma.compress(_tar_bytes(default_entries(), "none") + bytes(8 << 20))
+    control = _tar_bytes([{"name": "./control", "data": CONTROL.format(arch="amd64")}], "xz")
+    padded = tmp_path / "padded.deb"
+    padded.write_bytes(_ar([("debian-binary", b"2.0\n"), ("control.tar.xz", control), ("data.tar.xz", data)]))
+    calls = iter([False])
+
+    with pytest.raises(Cancelled):
+        extract_data(open_deb(padded), tmp_path / "root", cancelled=lambda: next(calls, True))

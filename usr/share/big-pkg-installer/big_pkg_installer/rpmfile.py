@@ -13,7 +13,7 @@ from pathlib import Path
 
 from compression import zstd
 
-from .debfile import DebError, PayloadReader, _Slice
+from .debfile import DebError, PayloadReader, _Slice, drain_tick
 from .extract import Cancelled, ExtractResult, SafeWriter
 from .i18n import _
 from .version import PacmanVersion, _sanitize_pkgver
@@ -288,7 +288,7 @@ class RpmPackage:
                         writer.symlink(name, data.read().decode("utf-8", "replace"), owner)
                     else:
                         writer.skip(name)
-                stream.drain()
+                stream.drain(drain_tick(raw, self.payload_size, progress, cancelled))
         if progress:
             progress(1.0)
         return writer.finish()
