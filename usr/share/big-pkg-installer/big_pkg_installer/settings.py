@@ -2,6 +2,8 @@
 
 import json
 import os
+import stat
+import tempfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -40,6 +42,17 @@ class Settings:
         return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
 
     def save(self) -> None:
-        path = _config_file()
+        # Replaced, never rewritten in place: a crash mid-write would leave a
+        # file load() cannot parse, and the preferences with it. A settings
+        # file linked from a dotfiles folder is replaced where it lives, with
+        # the mode it had.
+        path = _config_file().resolve()
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(asdict(self), indent=2))
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", dir=path.parent, prefix=".settings.", delete_on_close=False
+        ) as staged:
+            json.dump(asdict(self), staged, indent=2)
+            if path.exists():
+                os.fchmod(staged.fileno(), stat.S_IMODE(path.stat().st_mode))
+            staged.close()
+            os.replace(staged.name, path)
