@@ -61,6 +61,35 @@ def _walk(root: str):
             yield rel, (os.path.isdir(full) and not is_link), is_link
 
 
+def _resolve_in_root(root: str, rel: str) -> str | None:
+    """``rel`` with each link on the way followed as on the installed system,
+    where an absolute target starts at ``root``; None if the links loop."""
+    pending = [part for part in rel.split("/") if part]
+    resolved: list[str] = []
+    hops = 0
+    while pending:
+        part = pending.pop(0)
+        if part == ".":
+            continue
+        if part == "..":
+            # As in the kernel, ".." at the root stays there.
+            if resolved:
+                resolved.pop()
+            continue
+        candidate = os.path.join(root, *resolved, part)
+        if not os.path.islink(candidate):
+            resolved.append(part)
+            continue
+        hops += 1
+        if hops > 40:  # the kernel's own limit, ELOOP
+            return None
+        target = os.readlink(candidate)
+        if target.startswith("/"):
+            resolved = []
+        pending[:0] = [piece for piece in target.split("/") if piece]
+    return "/".join(resolved)
+
+
 def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str]]:
     """Apply the merge rules in place.
 
@@ -70,7 +99,6 @@ def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str
     report = LayoutReport()
     rules = merge_rules(arch)
     root_s = str(root)
-    root_real = os.path.realpath(root_s)
     path_map: dict[str, str] = {}
 
     for rel in DEBIAN_ONLY:
@@ -103,9 +131,12 @@ def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str
         if target.startswith("/"):
             continue
         # Follow the links on the way as the kernel does, so "alias/../x" keeps its meaning.
-        target_dir = os.path.realpath(os.path.join(root_s, posixpath.dirname(rel), posixpath.dirname(target)))
-        resolved = os.path.relpath(os.path.join(target_dir, posixpath.basename(target)), root_real)
-        if resolved.startswith(".."):
+        target_dir = _resolve_in_root(root_s, posixpath.join(posixpath.dirname(rel), posixpath.dirname(target)))
+        if target_dir is None:
+            continue
+        # The directory's links are followed already, so a final ".." is lexical.
+        resolved = posixpath.normpath(posixpath.join(target_dir, posixpath.basename(target)))
+        if resolved == ".." or resolved.startswith("../"):
             continue
         new_resolved = map_path(resolved, rules)
         if new_resolved != resolved or new_rel != rel:

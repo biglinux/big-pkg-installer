@@ -86,3 +86,31 @@ def test_retarget_follows_links_in_target(tmp_path):
     os.symlink("alias/../libreal.so", tmp_path / "usr/lib64/link.so")
     normalize_layout(tmp_path, "x86_64")
     assert (tmp_path / "usr/lib/link.so").read_text() == "real"
+
+
+def test_retarget_reads_absolute_links_inside_package(tmp_path):
+    """An absolute link on the way means the package's own path, never the host's."""
+    make(tmp_path, "usr/lib/tool", "tool")
+    os.symlink("/usr/lib", tmp_path / "lib64")
+    (tmp_path / "bin").mkdir()
+    os.symlink("../lib64/tool", tmp_path / "bin/app")
+    normalize_layout(tmp_path, "x86_64")
+    assert (tmp_path / "usr/bin/app").read_text() == "tool"
+
+
+def test_link_loop_in_package_is_left_alone(tmp_path):
+    """Guards: security refusal: a package's link loop ends the walk, not the conversion."""
+    make(tmp_path, "usr/lib64/libq.so")
+    os.symlink("loop-b", tmp_path / "usr/lib64/loop-a")
+    os.symlink("loop-a", tmp_path / "usr/lib64/loop-b")
+    os.symlink("loop-a/x.so", tmp_path / "usr/lib64/through-loop.so")
+    normalize_layout(tmp_path, "x86_64")
+    assert os.readlink(tmp_path / "usr/lib/through-loop.so") == "loop-a/x.so"
+
+
+def test_retarget_link_ending_in_parent(tmp_path):
+    make(tmp_path, "usr/lib/x86_64-linux-gnu/libz.so")
+    (tmp_path / "bin").mkdir()
+    os.symlink("../usr/lib/x86_64-linux-gnu/..", tmp_path / "bin/parent")
+    normalize_layout(tmp_path, "x86_64")
+    assert (tmp_path / "usr/bin/parent").resolve() == (tmp_path / "usr/lib").resolve()
