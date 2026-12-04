@@ -7,6 +7,7 @@ import lzma
 import os
 import posixpath
 import tarfile
+import zlib
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -71,6 +72,40 @@ def read_ar_members(path: Path) -> list[ArMember]:
             members.append(ArMember(name=name, offset=f.tell(), size=size))
             f.seek(size + (size % 2), os.SEEK_CUR)
     return members
+
+
+class PayloadReader(io.RawIOBase):
+    """``stream`` whose decompression errors become ``DebError(message)``.
+
+    Read to its end with :meth:`drain`, so the compressor's own check (gzip's
+    CRC, xz's and zstd's) runs: a damaged gzip payload can otherwise decode
+    into garbage that tarfile takes for the end of the archive.
+    """
+
+    _DAMAGE = (EOFError, OSError, lzma.LZMAError, zlib.error, zstd.ZstdError)
+
+    def __init__(self, stream, message: str):
+        super().__init__()
+        self._stream = stream
+        self._message = message
+
+    def readable(self) -> bool:
+        return True
+
+    def read(self, size: int = -1) -> bytes:
+        try:
+            return self._stream.read(size)
+        except self._DAMAGE as exc:
+            raise DebError(self._message) from exc
+
+    def readinto(self, buffer) -> int:
+        data = self.read(len(buffer))
+        buffer[: len(data)] = data
+        return len(data)
+
+    def drain(self) -> None:
+        while self.read(1 << 20):
+            pass
 
 
 def _decompressor(name: str, raw):
@@ -241,11 +276,17 @@ def extract_data(
     """Extract data.tar into ``root`` (see extract.SafeWriter for the rules)."""
     writer = SafeWriter(root)
     member = deb.data_member
+    damaged = _("The Debian package is truncated or corrupted.")
     with open(deb.path, "rb") as f:
         raw = _Slice(f, member.offset, member.size)
-        with _decompressor(member.name, raw) as stream:
-            with tarfile.open(fileobj=stream, mode="r|") as tar:
-                for count, info in enumerate(tar):
+        with _decompressor(member.name, raw) as decompressed:
+            stream = PayloadReader(decompressed, damaged)
+            try:
+                tar = tarfile.open(fileobj=stream, mode="r|")
+            except tarfile.TarError as exc:
+                raise DebError(damaged) from exc
+            with tar:
+                for count, info in _tar_members(tar, damaged):
                     if cancelled and count % 64 == 0 and cancelled():
                         raise Cancelled()
                     if progress and count % 32 == 0:
@@ -264,6 +305,15 @@ def extract_data(
                         writer.hardlink(info.name, info.linkname, owner)
                     else:
                         writer.skip(info.name)
+            stream.drain()
     if progress:
         progress(1.0)
     return writer.finish()
+
+
+def _tar_members(tar: tarfile.TarFile, damaged: str):
+    """``enumerate(tar)``, with a header tarfile cannot read reported as ``damaged``."""
+    try:
+        yield from enumerate(tar)
+    except tarfile.TarError as exc:
+        raise DebError(damaged) from exc

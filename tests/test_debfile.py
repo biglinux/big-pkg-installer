@@ -84,3 +84,20 @@ def test_truncated_deb(make_deb, tmp_path):
     bad.write_bytes(good[:70])
     with pytest.raises(DebError):
         open_deb(bad)
+
+
+@pytest.mark.parametrize("compression", ["gz", "bz2", "xz", "zst"])
+def test_damaged_payload_is_refused(make_deb, tmp_path, compression):
+    """Guards: persisted data: a damaged payload never becomes a partial package."""
+    good = make_deb(compression=compression)
+    deb = open_deb(good)
+    member = deb.data_member
+    data = bytearray(good.read_bytes())
+    middle = member.offset + member.size // 2
+    for index in range(middle, middle + 64):
+        data[index] ^= 0xFF
+    bad = tmp_path / "damaged.deb"
+    bad.write_bytes(bytes(data))
+
+    with pytest.raises(DebError, match="truncated or corrupted"):
+        extract_data(open_deb(bad), tmp_path / "root")

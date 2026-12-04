@@ -13,7 +13,7 @@ from pathlib import Path
 
 from compression import zstd
 
-from .debfile import DebError, _Slice
+from .debfile import DebError, PayloadReader, _Slice
 from .extract import Cancelled, ExtractResult, SafeWriter
 from .i18n import _
 from .version import PacmanVersion, _sanitize_pkgver
@@ -267,7 +267,8 @@ class RpmPackage:
         writer = SafeWriter(root)
         with open(self.path, "rb") as f:
             raw = _Slice(f, self.payload_offset, self.payload_size)
-            with self._payload_stream(raw) as stream:
+            with self._payload_stream(raw) as decompressed:
+                stream = PayloadReader(decompressed, _("The RPM package is truncated or corrupted."))
                 for count, entry in enumerate(_read_cpio(stream, self)):
                     if cancelled and count % 64 == 0 and cancelled():
                         raise Cancelled()
@@ -287,6 +288,7 @@ class RpmPackage:
                         writer.symlink(name, data.read().decode("utf-8", "replace"), owner)
                     else:
                         writer.skip(name)
+                stream.drain()
         if progress:
             progress(1.0)
         return writer.finish()
