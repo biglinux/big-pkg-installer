@@ -7,7 +7,7 @@ import pytest
 from big_pkg_installer import cli
 from big_pkg_installer.converter import Callbacks, ConversionError, convert, inspect
 from big_pkg_installer.debfile import Cancelled
-from conftest import has_makepkg
+from conftest import default_entries, has_makepkg
 
 pytestmark = [pytest.mark.slow, pytest.mark.skipif(not has_makepkg(), reason="makepkg not available")]
 
@@ -28,7 +28,7 @@ def test_full_conversion(make_deb, tmp_path):
         scripts=SCRIPTS,
         conffiles=["/etc/hello.conf"],
         entries=[
-            *__import__("conftest").default_entries(),
+            *default_entries(),
             {"name": "./sbin/hello-daemon", "data": b"#!/bin/sh\n", "mode": 0o755},
         ],
     )
@@ -125,7 +125,7 @@ def _entries(pkgfile):
 def test_pkgbuild_builds_same_package(make_deb, tmp_path):
     deb = make_deb(
         entries=[
-            *__import__("conftest").default_entries(),
+            *default_entries(),
             {"name": "./sbin/hello-daemon", "data": b"#!/bin/sh\n", "mode": 0o755},
             {"name": "./usr/lib/x86_64-linux-gnu/libhello.so.1", "data": b"lib"},
             {"name": "./opt/hello/libhello.so", "type": "symlink", "target": "../../usr/lib/x86_64-linux-gnu/libhello.so.1"},

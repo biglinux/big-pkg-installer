@@ -67,7 +67,6 @@ class Conversion:
     conflicts: FileConflicts | None = None
     warnings: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
-    removed_paths: list[str] = field(default_factory=list)
 
     @property
     def deb(self) -> Package:
@@ -176,17 +175,19 @@ def convert(
             cb.log(f"/{src} → /{dst}")
         for rel in report.conflicts:
             conversion.warnings.append(_("Duplicate file kept from /usr: /{path}").format(path=rel))
-        conversion.removed_paths = list(report.removed)
         for change in tree.changes:
             cb.log(change)
-            if change.startswith("removed "):
-                conversion.removed_paths.append(change.split(" ", 1)[1])
         owners = {path_map.get(p, p): o for p, o in extracted.owners.items() if os.path.lexists(root / path_map.get(p, p))}
         backup = []
         for conffile in deb.conffiles:
-            rel = conffile.lstrip("/")
+            rel = os.path.normpath(conffile.lstrip("/"))
             rel = path_map.get(rel, rel)
-            if (root / rel).is_file():
+            # The list comes from the package: a regular file inside the tree,
+            # never one reached through a link out of it.
+            target = root / rel
+            if rel.startswith("..") or not target.resolve().is_relative_to(root.resolve()):
+                continue
+            if target.is_file() and not target.is_symlink():
                 backup.append(rel)
         conversion.apps = desktop_entries(root)
         cb.check()
