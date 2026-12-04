@@ -177,7 +177,7 @@ class InstallerWindow(Adw.ApplicationWindow):
             row.add_prefix(Gtk.Image(icon_name="emblem-default-symbolic"))
             if shutil.which("pamac-manager"):
                 open_button = Gtk.Button(label=_("Open"), valign=Gtk.Align.CENTER)
-                open_button.connect("clicked", lambda *_a: subprocess.Popen(["pamac-manager", f"--details={native}"]))
+                open_button.connect("clicked", self._open_in_pamac, native)
                 row.add_suffix(open_button)
             hint.add(row)
             box.append(hint)
@@ -688,6 +688,19 @@ class InstallerWindow(Adw.ApplicationWindow):
         self.conversion.cleanup()
 
     # ---------------------------------------------------------- misc
+    def _open_in_pamac(self, _button, name: str) -> None:
+        # Through GIO, which hands the compositor the activation token that
+        # brings Pamac forward and reaps the process when it exits.
+        info = Gio.AppInfo.create_from_commandline(
+            f"pamac-manager --details={GLib.shell_quote(name)}",
+            None,
+            Gio.AppInfoCreateFlags.SUPPORTS_STARTUP_NOTIFICATION,
+        )
+        try:
+            info.launch([], self.get_display().get_app_launch_context())
+        except GLib.Error as exc:
+            self._toast(exc.message)
+
     def _on_launch(self, _button, file_id: str) -> None:
         info = Gio.DesktopAppInfo.new(file_id)
         if info is None:
