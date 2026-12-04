@@ -4,9 +4,13 @@ Reads only the headers and the few bytes it needs, so scanning a 300 MB
 Electron binary costs a handful of small reads.
 """
 
+import errno
+import os
 import platform
+import stat
 import struct
 from dataclasses import dataclass, field
+from typing import BinaryIO
 
 ET_EXEC = 2
 ET_DYN = 3
@@ -53,9 +57,41 @@ def host_arch() -> str:
     return {"armv7l": "armv7h", "amd64": "x86_64", "arm64": "aarch64"}.get(machine, machine)
 
 
+# Debian's names for pacman's architectures. The dpkg shim in scripts.py
+# answers the same in sh, on the machine that installs the package.
+_DEBIAN_ARCH = {
+    "x86_64": "amd64",
+    "aarch64": "arm64",
+    "armv7h": "armhf",
+    "i686": "i386",
+    "i586": "i386",
+    "i486": "i386",
+    "ppc64le": "ppc64el",
+}
+
+
+def debian_arch() -> str:
+    """This machine's architecture as dpkg names it."""
+    arch = host_arch()
+    return _DEBIAN_ARCH.get(arch, arch)
+
+
+def _open_regular(path: str) -> BinaryIO:
+    """``path`` opened for reading if it is a regular file, never following a
+    link or waiting on a FIFO: the tree comes from the package."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError(errno.EINVAL, "not a regular file", path)
+        return os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
+
+
 def is_elf(path: str) -> bool:
     try:
-        with open(path, "rb") as f:
+        with _open_regular(path) as f:
             return f.read(4) == b"\x7fELF"
     except OSError:
         return False
@@ -63,7 +99,7 @@ def is_elf(path: str) -> bool:
 
 def read_elf(path: str) -> ElfInfo | None:
     try:
-        with open(path, "rb") as f:
+        with _open_regular(path) as f:
             return _read(f)
     except (OSError, struct.error, ValueError, UnicodeDecodeError):
         return None

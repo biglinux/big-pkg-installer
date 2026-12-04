@@ -7,7 +7,7 @@ import pytest
 from big_pkg_installer import cli
 from big_pkg_installer.converter import Callbacks, ConversionError, convert, inspect
 from big_pkg_installer.debfile import Cancelled
-from conftest import has_makepkg
+from conftest import default_entries, has_makepkg
 
 pytestmark = [pytest.mark.slow, pytest.mark.skipif(not has_makepkg(), reason="makepkg not available")]
 
@@ -28,7 +28,7 @@ def test_full_conversion(make_deb, tmp_path):
         scripts=SCRIPTS,
         conffiles=["/etc/hello.conf"],
         entries=[
-            *__import__("conftest").default_entries(),
+            *default_entries(),
             {"name": "./sbin/hello-daemon", "data": b"#!/bin/sh\n", "mode": 0o755},
         ],
     )
@@ -95,17 +95,60 @@ def test_cli_pkgbuild_only(make_deb, tmp_path):
     assert "source=(hello.deb)" in text
     subprocess.run(["bash", "-n", str(pkgbuild)], check=True)
     # the portable PKGBUILD really builds
+    result, built = _makepkg(pkgbuild.parent, tmp_path)
+    assert result.returncode == 0, result.stdout + result.stderr
+    files = _listing(built)
+    assert "usr/bin/hello-test" in files
+
+
+def _makepkg(directory, tmp_path):
     env_dir = tmp_path / "build"
     result = subprocess.run(
         ["makepkg", "-f", "-d", "--noconfirm", "--nocolor"],
-        cwd=pkgbuild.parent,
+        cwd=directory,
         env={"PATH": "/usr/bin", "HOME": str(tmp_path), "BUILDDIR": str(env_dir), "PKGDEST": str(env_dir), "PKGEXT": ".pkg.tar"},
         capture_output=True,
         text=True,
     )
+    return result, next(env_dir.glob("*.pkg.tar"), None)
+
+
+def _entries(pkgfile):
+    """Mode, owner, group, size and link target of every payload entry."""
+    return {
+        name: (*(line.split()[i] for i in (0, 2, 3, 4)), line.partition(" -> ")[2])
+        for name, line in _listing(pkgfile).items()
+        if name not in (".BUILDINFO", ".MTREE", ".PKGINFO")
+    }
+
+
+def test_pkgbuild_builds_same_package(make_deb, tmp_path):
+    deb = make_deb(
+        entries=[
+            *default_entries(),
+            {"name": "./sbin/hello-daemon", "data": b"#!/bin/sh\n", "mode": 0o755},
+            {"name": "./usr/lib/x86_64-linux-gnu/libhello.so.1", "data": b"lib"},
+            {"name": "./opt/hello/libhello.so", "type": "symlink", "target": "../../usr/lib/x86_64-linux-gnu/libhello.so.1"},
+        ],
+    )
+    out = tmp_path / "out"
+    assert cli.main(["-n", "-p", "-o", str(out), str(deb)]) == 0
+    result, built = _makepkg(deb.parent / "hello-test-deb", tmp_path)
     assert result.returncode == 0, result.stdout + result.stderr
-    files = _listing(next(env_dir.glob("*.pkg.tar")))
-    assert "usr/bin/hello-test" in files
+    assert _entries(built) == _entries(next(out.glob("*.pkg.tar.zst")))
+
+
+def test_pkgbuild_stays_in_pkgdir(make_deb, tmp_path):
+    """Guards: security refusal: building an exported PKGBUILD cannot follow the package's links out."""
+    deb = make_deb()
+    assert cli.main(["-P", str(deb)]) == 0
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    # the PKGBUILD rebuilds from whatever file has the package's name
+    make_deb(entries=[{"name": "./usr/bin", "type": "symlink", "target": str(outside)}, {"name": "./bin/planted", "data": "x"}])
+    result, _built = _makepkg(deb.parent / "hello-test-deb", tmp_path)
+    assert list(outside.iterdir()) == []
+    assert result.returncode != 0
 
 
 def test_cli_rejects_garbage(tmp_path, capsys):

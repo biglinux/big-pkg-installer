@@ -4,7 +4,6 @@ welcome → details → (preparing) → dependencies → authentication →
 installing → success | failure, plus invalid / unreadable / incompatible.
 """
 
-import platform
 import shutil
 import subprocess
 import threading
@@ -15,7 +14,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 from .. import installer, pacman
 from ..converter import Callbacks, Conversion, ConversionError, compatible, convert, inspect
 from ..debfile import Cancelled, DebError
-from ..elf import host_arch
+from ..elf import debian_arch, host_arch
 from ..i18n import _, ngettext
 from ..settings import Settings
 from .dialogs import APP_NAME, LogDialog
@@ -34,6 +33,7 @@ from .widgets import (
     file_status_icon,
     icon_or,
     label,
+    open_uri,
     page_header,
     property_row,
     scrolled_page,
@@ -41,7 +41,6 @@ from .widgets import (
 )
 
 PKEXEC_DISMISSED = (126, 127)
-DEBIAN_ARCH = {"x86_64": "amd64", "aarch64": "arm64", "armv7h": "armhf", "i686": "i386", "riscv64": "riscv64"}
 CONVERT_STEPS = ("extract", "layout", "deps", "scripts", "build")
 
 
@@ -178,7 +177,7 @@ class InstallerWindow(Adw.ApplicationWindow):
             row.add_prefix(Gtk.Image(icon_name="emblem-default-symbolic"))
             if shutil.which("pamac-manager"):
                 open_button = Gtk.Button(label=_("Open"), valign=Gtk.Align.CENTER)
-                open_button.connect("clicked", lambda *_a: subprocess.Popen(["pamac-manager", f"--details={native}"]))
+                open_button.connect("clicked", self._open_in_pamac, native)
                 row.add_suffix(open_button)
             hint.add(row)
             box.append(hint)
@@ -199,9 +198,13 @@ class InstallerWindow(Adw.ApplicationWindow):
         card.add(property_row(_("Size"), GLib.format_size(deb.installed_size) if deb.installed_size else ""))
         card.add(property_row(_("Maintainer"), deb.maintainer))
         homepage = deb.homepage
-        if homepage:
+        # The package names it: only a web address opens, never a file or a
+        # scheme some other program registered.
+        if homepage and GLib.Uri.peek_scheme(homepage) in ("http", "https"):
             card.add(property_row(_("Website"), homepage, suffix_icon="adw-external-link-symbolic",
-                                  on_activate=lambda: Gtk.UriLauncher.new(homepage).launch(self, None, None, None)))
+                                  on_activate=lambda: open_uri(self, homepage)))
+        elif homepage:
+            card.add(property_row(_("Website"), homepage))
         description = "\n\n".join(t for t in (deb.summary, deb.long_description) if t)
         if description:
             expander = Adw.ExpanderRow(title=_("Description"), expanded=True)
@@ -388,7 +391,7 @@ class InstallerWindow(Adw.ApplicationWindow):
 
     def _page_incompatible(self, conv: Conversion) -> Gtk.Widget:
         deb = conv.deb
-        host = DEBIAN_ARCH.get(host_arch(), platform.machine()) if deb.kind == "deb" else host_arch()
+        host = debian_arch() if deb.kind == "deb" else host_arch()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         box.append(status_icon("warning", "dialog-warning-symbolic"))
         box.append(label(_("Incompatible package"), "title-2"))
@@ -685,6 +688,19 @@ class InstallerWindow(Adw.ApplicationWindow):
         self.conversion.cleanup()
 
     # ---------------------------------------------------------- misc
+    def _open_in_pamac(self, _button, name: str) -> None:
+        # Through GIO, which hands the compositor the activation token that
+        # brings Pamac forward and reaps the process when it exits.
+        info = Gio.AppInfo.create_from_commandline(
+            f"pamac-manager --details={GLib.shell_quote(name)}",
+            None,
+            Gio.AppInfoCreateFlags.SUPPORTS_STARTUP_NOTIFICATION,
+        )
+        try:
+            info.launch([], self.get_display().get_app_launch_context())
+        except GLib.Error as exc:
+            self._toast(exc.message)
+
     def _on_launch(self, _button, file_id: str) -> None:
         info = Gio.DesktopAppInfo.new(file_id)
         if info is None:

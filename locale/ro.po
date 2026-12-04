@@ -140,6 +140,10 @@ msgstr "Fișierul nu este un pachet Debian (lipsește antetul ar)."
 msgid "The Debian package is truncated or corrupted."
 msgstr "Pachetul Debian este trunchiat sau corupt."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "Pachetul nu a putut fi pregătit: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Compresie neacceptată în membrul {name}."
 

@@ -14,6 +14,7 @@ depends=(
     'pacman'          # makepkg, pacman, vercmp, pacman-conf
     'pacman-contrib'  # checkupdates, pactree (apt/dnf translator)
     'fakeroot'
+    'bubblewrap'      # confines extraction and makepkg to the work directory
     'zstd'
     'libarchive'      # bsdtar, used by makepkg
     'polkit'          # pkexec

@@ -1,4 +1,5 @@
 import json
+import stat
 import subprocess
 
 import pytest
@@ -90,6 +91,43 @@ def test_settings_roundtrip(tmp_path, monkeypatch):
     Settings(save_copy=True, save_dir="/srv/pkgs").save()
     loaded = Settings.load()
     assert loaded.save_copy and str(loaded.save_path) == "/srv/pkgs"
-    (tmp_path / "big-pkg-installer" / "settings.json").write_text("{broken")
+    settings_file = tmp_path / "big-pkg-installer" / "settings.json"
+    inode = settings_file.stat().st_ino
+    Settings(save_copy=False).save()
+    # A new file renamed over the old one, never the old one truncated.
+    assert settings_file.stat().st_ino != inode
+    assert [f.name for f in settings_file.parent.iterdir()] == ["settings.json"]
+    settings_file.write_text("{broken")
     assert Settings.load() == Settings()
     assert json.loads(json.dumps({"ok": 1}))
+
+
+def test_menu_entries_read_only_inside_tree(tmp_path):
+    """Guards: security refusal: links in the package's menu folder."""
+    root = tmp_path / "pkg"
+    apps = root / "usr/share/applications"
+    apps.mkdir(parents=True)
+    (apps / "demo.desktop").write_text("[Desktop Entry]\nType=Application\nName=Demo\n", encoding="utf-8")
+    outside = tmp_path / "user.desktop"
+    outside.write_text("[Desktop Entry]\nType=Application\nName=Outside\n", encoding="utf-8")
+    (apps / "outside.desktop").symlink_to(outside)
+    (apps / "zero.desktop").symlink_to("/dev/zero")
+
+    assert [entry.name for entry in installer.desktop_entries(root)] == ["Demo"]
+
+
+def test_settings_save_keeps_dotfile_link_and_mode(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    from big_pkg_installer.settings import Settings
+
+    stored = tmp_path / "dotfiles" / "settings.json"
+    stored.parent.mkdir()
+    stored.write_text("{}")
+    stored.chmod(0o640)
+    link = tmp_path / "config" / "big-pkg-installer" / "settings.json"
+    link.parent.mkdir(parents=True)
+    link.symlink_to(stored)
+    Settings(save_copy=True).save()
+    assert link.is_symlink()
+    assert json.loads(stored.read_text())["save_copy"] is True
+    assert stat.S_IMODE(stored.stat().st_mode) == 0o640

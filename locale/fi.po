@@ -140,6 +140,10 @@ msgstr "Tiedosto ei ole Debian-paketti (ar-otsake puuttuu)."
 msgid "The Debian package is truncated or corrupted."
 msgstr "Debian-paketti on katkennut tai vioittunut."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "Pakettia ei voitu valmistella: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Pakkausta ei tueta jäsenelle {name}."
 

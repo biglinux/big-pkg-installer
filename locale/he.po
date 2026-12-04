@@ -140,6 +140,10 @@ msgstr "הקובץ אינו חבילת Debian (כותרת ar חסרה)."
 msgid "The Debian package is truncated or corrupted."
 msgstr "חבילת Debian קטועה או פגומה."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "לא ניתן היה להכין את החבילה: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "דחיסה לא נתמכת ברכיב {name}."
 

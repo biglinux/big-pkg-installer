@@ -140,6 +140,10 @@ msgstr "Το αρχείο δεν είναι πακέτο Debian (λείπει η
 msgid "The Debian package is truncated or corrupted."
 msgstr "Το πακέτο Debian είναι κομμένο ή κατεστραμμένο."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "Δεν ήταν δυνατή η προετοιμασία του πακέτου: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Μη υποστηριζόμενη συμπίεση στο μέλος {name}."
 

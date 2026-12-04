@@ -61,6 +61,35 @@ def _walk(root: str):
             yield rel, (os.path.isdir(full) and not is_link), is_link
 
 
+def _resolve_in_root(root: str, rel: str) -> str | None:
+    """``rel`` with each link on the way followed as on the installed system,
+    where an absolute target starts at ``root``; None if the links loop."""
+    pending = [part for part in rel.split("/") if part]
+    resolved: list[str] = []
+    hops = 0
+    while pending:
+        part = pending.pop(0)
+        if part == ".":
+            continue
+        if part == "..":
+            # As in the kernel, ".." at the root stays there.
+            if resolved:
+                resolved.pop()
+            continue
+        candidate = os.path.join(root, *resolved, part)
+        if not os.path.islink(candidate):
+            resolved.append(part)
+            continue
+        hops += 1
+        if hops > 40:  # the kernel's own limit, ELOOP
+            return None
+        target = os.readlink(candidate)
+        if target.startswith("/"):
+            resolved = []
+        pending[:0] = [piece for piece in target.split("/") if piece]
+    return "/".join(resolved)
+
+
 def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str]]:
     """Apply the merge rules in place.
 
@@ -101,8 +130,13 @@ def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str
         target = os.readlink(os.path.join(root_s, rel))
         if target.startswith("/"):
             continue
-        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(rel), target))
-        if resolved.startswith(".."):
+        # Follow the links on the way as the kernel does, so "alias/../x" keeps its meaning.
+        target_dir = _resolve_in_root(root_s, posixpath.join(posixpath.dirname(rel), posixpath.dirname(target)))
+        if target_dir is None:
+            continue
+        # The directory's links are followed already, so a final ".." is lexical.
+        resolved = posixpath.normpath(posixpath.join(target_dir, posixpath.basename(target)))
+        if resolved == ".." or resolved.startswith("../"):
             continue
         new_resolved = map_path(resolved, rules)
         if new_resolved != resolved or new_rel != rel:
@@ -114,7 +148,15 @@ def normalize_layout(root: Path, arch: str) -> tuple[LayoutReport, dict[str, str
             continue
         if src == triplet_dir:
             triplet_children = sorted(os.listdir(src_full))
-        _merge_dir(src_full, os.path.join(root_s, dst), root_s, report)
+        dst_full = os.path.join(root_s, dst)
+        if os.path.exists(dst_full) and os.path.samefile(src_full, dst_full):
+            # The package already links dst to src; merging would compare each file with itself.
+            if not os.path.islink(dst_full):
+                continue
+            os.unlink(dst_full)
+            os.rename(src_full, dst_full)
+        else:
+            _merge_dir(src_full, dst_full, root_s, report)
         report.moved[src] = dst
 
     for new_rel, (old_target, target) in new_targets.items():

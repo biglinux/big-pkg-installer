@@ -140,6 +140,10 @@ msgstr "Datoteka nije Debian paket (nedostaje ar zaglavlje)."
 msgid "The Debian package is truncated or corrupted."
 msgstr "Debian paket je skraćen ili oštećen."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "Paket nije moguće pripremiti: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Nepodržana kompresija u članu {name}."
 

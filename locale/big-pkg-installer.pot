@@ -169,6 +169,10 @@ msgid "The Debian package is truncated or corrupted."
 msgstr ""
 
 #, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr ""
+
+#, python-brace-format
 msgid "Unsupported compression in member {name}."
 msgstr ""
 

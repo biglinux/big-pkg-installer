@@ -140,6 +140,10 @@ msgstr "このファイルは Debian パッケージではありません (ar �
 msgid "The Debian package is truncated or corrupted."
 msgstr "Debian パッケージが途切れているか、壊れています。"
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "パッケージを準備できませんでした: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "メンバー {name} の圧縮形式には対応していません。"
 

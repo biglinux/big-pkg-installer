@@ -140,6 +140,10 @@ msgstr "El archivo no es un paquete Debian (falta la cabecera ar)."
 msgid "The Debian package is truncated or corrupted."
 msgstr "El paquete Debian está truncado o dañado."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "No se pudo preparar el paquete: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Compresión no admitida en el miembro {name}."
 

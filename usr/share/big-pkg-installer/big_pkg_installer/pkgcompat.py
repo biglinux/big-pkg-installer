@@ -500,19 +500,16 @@ class Translator:
 
 
 def _installed(name: str) -> bool:
-    import subprocess
+    from .pacman import installed_version
 
-    return subprocess.run(["pacman", "-Qq", name], capture_output=True).returncode == 0
+    return installed_version(name) is not None
 
 
 def _orphans() -> list[str]:
-    import subprocess
+    from .pacman import run
 
-    result = subprocess.run(["pacman", "-Qdtq"], capture_output=True, text=True)
-    return result.stdout.split()
+    return run(["pacman", "-Qdtq"]).stdout.split()
 
-
-DEBIAN_ARCH = {"x86_64": "amd64", "aarch64": "arm64", "armv7l": "armhf", "i686": "i386", "riscv64": "riscv64"}
 
 _VERCMP_OPS = {
     "lt": lambda r: r < 0, "<<": lambda r: r < 0, "le": lambda r: r <= 0, "<=": lambda r: r <= 0,
@@ -523,13 +520,12 @@ _VERCMP_OPS = {
 
 def dpkg_silent(args: list[str]) -> int:
     """dpkg --print-architecture / --compare-versions, as scripts expect."""
-    import platform
-
+    from .elf import debian_arch
+    from .pacman import vercmp
     from .version import to_pacman_version
 
     if args[0] == "--print-architecture":
-        machine = platform.machine()
-        print(DEBIAN_ARCH.get(machine, machine))
+        print(debian_arch())
         return 0
     if len(args) != 4 or args[2] not in _VERCMP_OPS:
         print("dpkg: error: --compare-versions takes three arguments: <version> <relation> <version>", file=sys.stderr)
@@ -543,8 +539,12 @@ def dpkg_silent(args: list[str]) -> int:
         # always pass the epoch so "1:1.0" is compared correctly against "2.0"
         return f"{v.epoch}:{v.pkgver}-{v.pkgrel}"
 
-    result = subprocess.run(["vercmp", pacman_form(args[1]), pacman_form(args[3])], capture_output=True, text=True)
-    return 0 if _VERCMP_OPS[args[2]](int(result.stdout.strip() or 0)) else 1
+    try:
+        order = vercmp(pacman_form(args[1]), pacman_form(args[3]))
+    except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+        print(f"dpkg: error: cannot compare versions: {exc}", file=sys.stderr)
+        return 2
+    return 0 if _VERCMP_OPS[args[2]](order) else 1
 
 
 def translate(tool: str, args: list[str]) -> Plan:

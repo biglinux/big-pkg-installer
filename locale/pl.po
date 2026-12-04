@@ -140,6 +140,10 @@ msgstr "Ten plik nie jest pakietem Debiana (brak nagłówka ar)."
 msgid "The Debian package is truncated or corrupted."
 msgstr "Pakiet Debiana jest obcięty lub uszkodzony."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "Nie udało się przygotować pakietu: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Nieobsługiwana kompresja w elemencie {name}."
 

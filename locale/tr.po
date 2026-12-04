@@ -140,6 +140,10 @@ msgstr "Dosya bir Debian paketi değil (ar başlığı eksik)."
 msgid "The Debian package is truncated or corrupted."
 msgstr "Debian paketi kesilmiş veya bozuk."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "Paket hazırlanamadı: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "{name} üyesinde desteklenmeyen sıkıştırma."
 
