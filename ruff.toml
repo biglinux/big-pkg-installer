@@ -2,9 +2,12 @@ target-version = "py313"
 line-length = 120
 
 [lint]
-select = ["E", "W", "F", "B", "UP", "I"]
+select = ["E", "W", "F", "B", "UP", "I", "TID251"]
 ignore = ["E501", "B008"]
 
 
 [lint.isort]
 known-first-party = ["big_pkg_installer", "conftest"]
+
+[lint.flake8-tidy-imports.banned-api]
+"gi.repository.Gtk.UriLauncher".msg = "open links with gui.widgets.open_uri, which names the window"

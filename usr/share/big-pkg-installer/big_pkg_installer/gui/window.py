@@ -33,6 +33,7 @@ from .widgets import (
     file_status_icon,
     icon_or,
     label,
+    open_uri,
     page_header,
     property_row,
     scrolled_page,
@@ -197,9 +198,13 @@ class InstallerWindow(Adw.ApplicationWindow):
         card.add(property_row(_("Size"), GLib.format_size(deb.installed_size) if deb.installed_size else ""))
         card.add(property_row(_("Maintainer"), deb.maintainer))
         homepage = deb.homepage
-        if homepage:
+        # The package names it: only a web address opens, never a file or a
+        # scheme some other program registered.
+        if homepage and GLib.Uri.peek_scheme(homepage) in ("http", "https"):
             card.add(property_row(_("Website"), homepage, suffix_icon="adw-external-link-symbolic",
-                                  on_activate=lambda: Gtk.UriLauncher.new(homepage).launch(self, None, None, None)))
+                                  on_activate=lambda: open_uri(self, homepage)))
+        elif homepage:
+            card.add(property_row(_("Website"), homepage))
         description = "\n\n".join(t for t in (deb.summary, deb.long_description) if t)
         if description:
             expander = Adw.ExpanderRow(title=_("Description"), expanded=True)

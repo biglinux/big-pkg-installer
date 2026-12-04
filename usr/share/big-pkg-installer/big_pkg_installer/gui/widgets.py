@@ -10,6 +10,13 @@ CROSS_ICON = "bigpkg-cross-symbolic"
 CHECK_ICON = "bigpkg-check-symbolic"
 
 
+def open_uri(parent: Gtk.Widget | None, uri: str) -> None:
+    """Open ``uri`` in the program that handles it, with ``parent``'s window
+    named so the compositor brings that program forward."""
+    root = parent.get_root() if parent is not None else None
+    Gtk.UriLauncher.new(uri).launch(root, None, None, None)  # noqa: TID251 - the owner
+
+
 def load_css() -> None:
     display = Gdk.Display.get_default()
     if display is None:

@@ -5,7 +5,7 @@ from gi.repository import Adw, Gio, GLib, Gtk
 from .. import PROJECT_URL, __version__
 from ..i18n import _
 from ..settings import Settings
-from .widgets import badge, code_box, deb_icon, label
+from .widgets import badge, code_box, deb_icon, label, open_uri
 
 APP_NAME = _("Package Installer")
 CREDITS = (
@@ -14,10 +14,6 @@ CREDITS = (
     ("George Savvidis", _("original debtap")),
 )
 LICENSE_URL = "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"
-
-
-def _open_uri(parent: Gtk.Widget, uri: str) -> None:
-    Gtk.UriLauncher.new(uri).launch(parent.get_root(), None, None, None)
 
 
 def _nav_row(title: str, icon: str, external: bool = False) -> Adw.ActionRow:
@@ -58,7 +54,7 @@ class AboutDialog(Adw.Dialog):
         license_row = _nav_row(_("License"), "text-x-generic-symbolic")
         license_row.connect("activated", lambda *_a: self.nav.push(self._license_page()))
         site = _nav_row(_("Project website"), "web-browser-symbolic", external=True)
-        site.connect("activated", lambda *_a: _open_uri(self, PROJECT_URL))
+        site.connect("activated", lambda *_a: open_uri(self, PROJECT_URL))
         for row in (credits, license_row, site):
             rows.append(row)
         box.append(rows)
