@@ -153,12 +153,7 @@ class TransactionPreview:
 
 def preview_transaction(pkgfile: Path) -> TransactionPreview:
     """What "pacman -U" would install, computed without root (dry run)."""
-    result = subprocess.run(
-        ["pacman", "-Up", "--print-format", "%n|%v|%s|%r", str(pkgfile)],
-        capture_output=True,
-        text=True,
-        env={**os.environ, "LC_ALL": "C"},
-    )
+    result = pacman.run(["pacman", "-Up", "--print-format", "%n|%v|%s|%r", str(pkgfile)])
     packages = []
     for line in result.stdout.splitlines():
         parts = line.split("|")

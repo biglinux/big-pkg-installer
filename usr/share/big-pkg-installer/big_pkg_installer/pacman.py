@@ -12,7 +12,7 @@ _OWNED_RE = re.compile(r"^(?P<path>/.*) is owned by (?P<pkg>\S+) (?P<ver>\S+)$")
 _LDCONFIG_RE = re.compile(r"^\s*(?P<soname>\S+) \((?P<flags>[^)]*)\) => (?P<path>\S+)$")
 
 
-def _run(args: list[str], check: bool = False) -> subprocess.CompletedProcess:
+def run(args: list[str], check: bool = False) -> subprocess.CompletedProcess:
     return subprocess.run(args, capture_output=True, text=True, env=ENV_C, check=check)
 
 
@@ -22,24 +22,24 @@ def available() -> bool:
 
 @functools.cache
 def sync_packages() -> frozenset[str]:
-    result = _run(["pacman", "-Slq"])
+    result = run(["pacman", "-Slq"])
     return frozenset(result.stdout.split())
 
 
 @functools.cache
 def installed_packages() -> frozenset[str]:
-    result = _run(["pacman", "-Qq"])
+    result = run(["pacman", "-Qq"])
     return frozenset(result.stdout.split())
 
 
 @functools.cache
 def repo_order() -> tuple[str, ...]:
-    result = _run(["pacman-conf", "--repo-list"])
+    result = run(["pacman-conf", "--repo-list"])
     return tuple(result.stdout.split())
 
 
 def installed_version(name: str) -> str | None:
-    result = _run(["pacman", "-Q", name])
+    result = run(["pacman", "-Q", name])
     if result.returncode != 0:
         return None
     parts = result.stdout.split()
@@ -51,7 +51,7 @@ def owners_of(paths: list[str]) -> dict[str, str]:
     owners: dict[str, str] = {}
     for start in range(0, len(paths), 200):
         chunk = paths[start : start + 200]
-        result = _run(["pacman", "-Qo", *chunk])
+        result = run(["pacman", "-Qo", *chunk])
         for line in result.stdout.splitlines():
             match = _OWNED_RE.match(line.strip())
             if match:
@@ -62,7 +62,7 @@ def owners_of(paths: list[str]) -> dict[str, str]:
 @functools.cache
 def ldconfig_cache() -> tuple[tuple[str, str, str], ...]:
     ldconfig = shutil.which("ldconfig") or "/usr/bin/ldconfig"
-    result = _run([ldconfig, "-p"])
+    result = run([ldconfig, "-p"])
     entries = []
     for line in result.stdout.splitlines():
         match = _LDCONFIG_RE.match(line)
@@ -99,7 +99,7 @@ def files_db_lookup(names: set[str]) -> dict[str, list[tuple[str, str, str]]]:
     ordered = sorted(names)
     for start in range(0, len(ordered), 100):
         chunk = ordered[start : start + 100]
-        result = _run(["pacman", "-F", "--machinereadable", *chunk])
+        result = run(["pacman", "-F", "--machinereadable", *chunk])
         for line in result.stdout.splitlines():
             parts = line.split("\0")
             if len(parts) != 4:
@@ -112,8 +112,4 @@ def files_db_lookup(names: set[str]) -> dict[str, list[tuple[str, str, str]]]:
 
 
 def vercmp(a: str, b: str) -> int:
-    result = _run(["vercmp", a, b])
-    try:
-        return int(result.stdout.strip())
-    except ValueError:
-        return 0
+    return int(run(["vercmp", a, b], check=True).stdout)

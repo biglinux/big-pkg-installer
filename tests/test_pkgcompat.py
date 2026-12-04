@@ -181,6 +181,15 @@ def test_dpkg_compare_versions(args, code):
     assert pkgcompat.dpkg_silent(args) == code
 
 
+def test_dpkg_compare_versions_without_vercmp(monkeypatch, tmp_path, capsys):
+    """A comparison that could not run is dpkg's error, never "equal"."""
+    from big_pkg_installer import pacman
+
+    monkeypatch.setitem(pacman.ENV_C, "PATH", str(tmp_path))
+    assert pkgcompat.dpkg_silent(["--compare-versions", "1.0", "eq", "2.0"]) == 2
+    assert "cannot compare versions" in capsys.readouterr().err
+
+
 def test_dpkg_print_architecture(capsys):
     assert pkgcompat.dpkg_silent(["--print-architecture"]) == 0
     assert capsys.readouterr().out.strip() == debian_arch()

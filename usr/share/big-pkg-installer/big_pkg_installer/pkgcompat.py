@@ -500,16 +500,15 @@ class Translator:
 
 
 def _installed(name: str) -> bool:
-    import subprocess
+    from .pacman import installed_version
 
-    return subprocess.run(["pacman", "-Qq", name], capture_output=True).returncode == 0
+    return installed_version(name) is not None
 
 
 def _orphans() -> list[str]:
-    import subprocess
+    from .pacman import run
 
-    result = subprocess.run(["pacman", "-Qdtq"], capture_output=True, text=True)
-    return result.stdout.split()
+    return run(["pacman", "-Qdtq"]).stdout.split()
 
 
 _VERCMP_OPS = {
@@ -522,6 +521,7 @@ _VERCMP_OPS = {
 def dpkg_silent(args: list[str]) -> int:
     """dpkg --print-architecture / --compare-versions, as scripts expect."""
     from .elf import debian_arch
+    from .pacman import vercmp
     from .version import to_pacman_version
 
     if args[0] == "--print-architecture":
@@ -539,8 +539,12 @@ def dpkg_silent(args: list[str]) -> int:
         # always pass the epoch so "1:1.0" is compared correctly against "2.0"
         return f"{v.epoch}:{v.pkgver}-{v.pkgrel}"
 
-    result = subprocess.run(["vercmp", pacman_form(args[1]), pacman_form(args[3])], capture_output=True, text=True)
-    return 0 if _VERCMP_OPS[args[2]](int(result.stdout.strip() or 0)) else 1
+    try:
+        order = vercmp(pacman_form(args[1]), pacman_form(args[3]))
+    except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+        print(f"dpkg: error: cannot compare versions: {exc}", file=sys.stderr)
+        return 2
+    return 0 if _VERCMP_OPS[args[2]](order) else 1
 
 
 def translate(tool: str, args: list[str]) -> Plan:
