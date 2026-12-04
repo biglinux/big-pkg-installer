@@ -1,16 +1,12 @@
 """Extract a package, merge its layout and apply its quirk, confined to its tree."""
 
 import json
-import lzma
+import math
 import os
 import sys
-import tarfile
-import zlib
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
-
-from compression import zstd
 
 from .confine import confined_process, stop
 from .debfile import DebError
@@ -19,13 +15,10 @@ from .i18n import _
 from .layout import LayoutReport, normalize_layout
 from .package import open_package
 from .quirks import quirk_for
-from .rpmfile import is_rpm
 
 APP_DIR = Path(__file__).resolve().parent.parent
 PROGRESS = "progress "
 RESULT = "result "
-# What a damaged payload raises while it is unpacked.
-_DAMAGED = (EOFError, tarfile.TarError, lzma.LZMAError, zlib.error, zstd.ZstdError)
 # first argument of the process started inside the sandbox
 CONFINED = "--confined"
 
@@ -50,7 +43,7 @@ def prepare_tree(
     # makepkg links its sources into src/: bwrap binds a file, not a link to one.
     package = package.resolve()
     argv = [sys.executable, "-P", "-m", "big_pkg_installer.prepare", CONFINED, str(package), str(root), arch]
-    proc = confined_process(argv, root, {**os.environ, "PYTHONPATH": str(APP_DIR)}, readable=(package,))
+    proc = confined_process(argv, root, {**os.environ, "PYTHONPATH": str(APP_DIR)}, readable=(package, APP_DIR))
     assert proc.stdout is not None  # confined_process pipes it
     result_line = None
     output = []
@@ -59,11 +52,9 @@ def prepare_tree(
             if cancelled and cancelled():
                 raise Cancelled()
             if line.startswith(PROGRESS):
-                if progress:
-                    try:
-                        progress(float(line.removeprefix(PROGRESS)))
-                    except ValueError:
-                        pass
+                fraction = _fraction(line.removeprefix(PROGRESS))
+                if progress and fraction is not None:
+                    progress(fraction)
             elif line.startswith(RESULT):
                 result_line = line.removeprefix(RESULT)
             else:
@@ -79,23 +70,69 @@ def prepare_tree(
     return _read_result(result_line)
 
 
+def _fraction(text: str) -> float | None:
+    try:
+        value = float(text)
+    except ValueError:
+        return None
+    return value if math.isfinite(value) else None
+
+
 def _read_result(line: str) -> PreparedTree:
+    """The child's answer, refused unless every field has the type the caller uses."""
     try:
         result = json.loads(line)
+        if not isinstance(result, dict):
+            raise TypeError("not an object")
         if "error" in result:
-            raise DebError(str(result["error"]))
+            raise DebError(_text(result["error"]))
         extracted = result["extracted"]
+        layout = _mapping(result["layout"])
         return PreparedTree(
             extracted=ExtractResult(
-                owners={str(path): tuple(owner) for path, owner in extracted["owners"].items()},
-                skipped=extracted["skipped"],
+                owners={_text(path): _owner(owner) for path, owner in _mapping(extracted["owners"]).items()},
+                skipped=_texts(extracted["skipped"]),
             ),
-            layout=LayoutReport(**result["layout"]),
-            path_map=dict(result["path_map"]),
-            changes=[str(change) for change in result["changes"]],
+            layout=LayoutReport(
+                moved=_string_map(layout["moved"]),
+                conflicts=_texts(layout["conflicts"]),
+                removed=_texts(layout["removed"]),
+                compat_links=_texts(layout["compat_links"]),
+            ),
+            path_map=_string_map(result["path_map"]),
+            changes=_texts(result["changes"]),
         )
-    except (ValueError, TypeError, KeyError, AttributeError) as exc:
+    except (ValueError, TypeError, KeyError, RecursionError) as exc:
         raise DebError(_("The package could not be prepared: {detail}").format(detail=exc)) from None
+
+
+def _text(value) -> str:
+    if not isinstance(value, str):
+        raise TypeError(f"expected text, got {type(value).__name__}")
+    return value
+
+
+def _mapping(value) -> dict:
+    if not isinstance(value, dict):
+        raise TypeError(f"expected an object, got {type(value).__name__}")
+    return value
+
+
+def _texts(value) -> list[str]:
+    if not isinstance(value, list):
+        raise TypeError(f"expected a list, got {type(value).__name__}")
+    return [_text(item) for item in value]
+
+
+def _string_map(value) -> dict[str, str]:
+    return {_text(key): _text(item) for key, item in _mapping(value).items()}
+
+
+def _owner(value) -> tuple[str, str]:
+    owner = tuple(_texts(value))
+    if len(owner) != 2:
+        raise ValueError("an owner is a user and a group")
+    return owner
 
 
 def _prepare_here(package: Path, root: Path, arch: str) -> dict:
@@ -122,13 +159,6 @@ def main(argv: list[str]) -> int:
 def _confined_main(package: str, root: str, arch: str) -> int:
     try:
         result = _prepare_here(Path(package), Path(root), arch)
-    except _DAMAGED:
-        if is_rpm(package):
-            message = _("The RPM package is truncated or corrupted.")
-        else:
-            message = _("The Debian package is truncated or corrupted.")
-        print(RESULT + json.dumps({"error": message}))
-        return 1
     except (DebError, OSError) as exc:
         print(RESULT + json.dumps({"error": str(exc)}))
         return 1

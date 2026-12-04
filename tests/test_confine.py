@@ -5,6 +5,7 @@ import os
 import pwd
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -90,7 +91,9 @@ def test_tree_steps_stay_in_workdir(make_deb, tmp_path, package):
     finally:
         conversion.cleanup()
     assert _snapshot(outside) == before
-    assert refused
+    # In the sandbox the home folders are empty, so the chatgpt quirk finds
+    # nothing to delete behind the link; the other cases write through theirs.
+    assert refused or package is _quirk_removal
 
 
 @pytest.mark.slow
@@ -142,14 +145,19 @@ def test_ownership_stays_in_workdir(make_deb, tmp_path):
     assert _snapshot(outside) == before
 
 
-def test_host_sockets_stay_out_of_reach(tmp_path):
+@pytest.mark.parametrize("place", ["tmp", "home"])
+def test_host_sockets_stay_out_of_reach(tmp_path, place):
     """Guards: security refusal: a read-only mount does not stop connect() to a host socket."""
     import socket
     import tempfile
 
     from big_pkg_installer.confine import confined_process
 
-    folder = tempfile.mkdtemp(dir="/tmp")
+    if place == "tmp":
+        folder = tempfile.mkdtemp(dir="/tmp")
+    else:
+        # Sockets programs keep in the person's home, such as an SSH master's.
+        folder = tempfile.mkdtemp(dir=Path.home() / ".cache")
     listener = socket.socket(socket.AF_UNIX)
     try:
         listener.bind(f"{folder}/bus")
@@ -179,3 +187,25 @@ def test_package_under_tmp_is_converted(make_deb, tmp_path):
             conversion.cleanup()
     finally:
         shutil.rmtree(folder)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "[" * 100000,
+        '"text"',
+        '{"extracted": {"owners": {}, "skipped": 5}, "layout": {}, "path_map": {}, "changes": []}',
+        '{"extracted": {"owners": {"a": "abc"}, "skipped": []}, "layout": {"moved": {}, "conflicts": [],'
+        ' "removed": [], "compat_links": []}, "path_map": {}, "changes": []}',
+        '{"extracted": {"owners": {}, "skipped": []}, "layout": {"moved": [], "conflicts": [],'
+        ' "removed": [], "compat_links": []}, "path_map": {}, "changes": []}',
+        '{"extracted": {"owners": {}, "skipped": []}, "layout": {"moved": {}, "conflicts": [],'
+        ' "removed": [], "compat_links": []}, "path_map": {"a": 1}, "changes": []}',
+    ],
+)
+def test_malformed_answer_is_a_package_error(answer):
+    """Guards: security refusal: only a DebError reaches the window, whatever the sandbox prints."""
+    from big_pkg_installer.prepare import _read_result
+
+    with pytest.raises(DebError):
+        _read_result(answer)

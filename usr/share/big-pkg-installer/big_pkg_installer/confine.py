@@ -14,8 +14,8 @@ def confined_process(
 ) -> subprocess.Popen[str]:
     """Start ``argv`` in ``writable`` with no network; stdout and stderr come merged, one line at a time.
 
-    ``readable`` names files outside the host's read-only view the step reads,
-    such as a package under /run or /tmp.
+    ``readable`` names what the step reads from the hidden folders, such as a
+    package in the person's Downloads or the program itself in a checkout.
     """
     path = str(writable)
     # Under fakeroot (an exported PKGBUILD) the preload would make bwrap take itself for root.
@@ -24,10 +24,14 @@ def confined_process(
     sandbox = [
         "bwrap",
         "--ro-bind", "/", "/",
-        # A read-only mount does not stop connect(): empty /run and /tmp hide the
-        # session bus, the user's systemd and the other sockets kept there.
+        # A read-only mount does not stop connect(): these empty folders hide the
+        # session bus, the user's systemd, agents' and programs' sockets in the
+        # home folders and the other ones kept there.
         "--tmpfs", "/run",
         "--tmpfs", "/tmp",
+        "--tmpfs", "/var/tmp",
+        "--tmpfs", "/home",
+        "--tmpfs", "/root",
         "--dev", "/dev",
         "--proc", "/proc",
     ]
