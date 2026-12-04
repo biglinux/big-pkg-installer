@@ -43,7 +43,7 @@ def _outside(tmp_path):
 
 
 def _usr_link(outside):
-    """The case of the original report: usr leads out, bin/ is merged into usr/bin."""
+    """usr leads out of the tree, and bin/ is merged into usr/bin."""
     return "hello-test", [
         {"name": "./usr", "type": "symlink", "target": str(outside)},
         {"name": "./bin/planted", "data": "planted"},
@@ -140,3 +140,42 @@ def test_ownership_stays_in_workdir(make_deb, tmp_path):
         conversion.cleanup()
     assert "alias -> " in listing
     assert _snapshot(outside) == before
+
+
+def test_host_sockets_stay_out_of_reach(tmp_path):
+    """Guards: security refusal: a read-only mount does not stop connect() to a host socket."""
+    import socket
+    import tempfile
+
+    from big_pkg_installer.confine import confined_process
+
+    folder = tempfile.mkdtemp(dir="/tmp")
+    listener = socket.socket(socket.AF_UNIX)
+    try:
+        listener.bind(f"{folder}/bus")
+        listener.listen()
+        probe = f"import socket; socket.socket(socket.AF_UNIX).connect('{folder}/bus')"
+        proc = confined_process(["python3", "-c", probe], tmp_path, {"PATH": "/usr/bin"})
+        assert proc.stdout is not None
+        output = proc.stdout.read()
+        assert proc.wait() != 0, output
+    finally:
+        listener.close()
+        shutil.rmtree(folder)
+
+
+def test_package_under_tmp_is_converted(make_deb, tmp_path):
+    """The sandbox's own /tmp hides the host's, so the package is bound in by name."""
+    import tempfile
+
+    folder = tempfile.mkdtemp(dir="/tmp")
+    try:
+        package = shutil.copy(make_deb(), folder)
+        conversion = inspect(package)
+        try:
+            convert(conversion, build=False)
+            assert (conversion.workdir / "root/usr/bin/hello-test").is_file()
+        finally:
+            conversion.cleanup()
+    finally:
+        shutil.rmtree(folder)

@@ -140,6 +140,10 @@ msgstr "Файлът не е Debian пакет (липсва ar заглавие
 msgid "The Debian package is truncated or corrupted."
 msgstr "Debian пакетът е съкратен или повреден."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "Пакетът не можа да бъде подготвен: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Неподдържано свиване в елемента {name}."
 

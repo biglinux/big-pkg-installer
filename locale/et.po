@@ -140,6 +140,10 @@ msgstr "See fail ei ole Debiani pakett (ar-päis puudub)."
 msgid "The Debian package is truncated or corrupted."
 msgstr "Debiani pakett on poolik või rikutud."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "Paketti ei õnnestunud ette valmistada: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Toetamata pakkimine liikmel {name}."
 

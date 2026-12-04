@@ -140,6 +140,10 @@ msgstr "Файл не является пакетом Debian (отсутству
 msgid "The Debian package is truncated or corrupted."
 msgstr "Пакет Debian обрезан или повреждён."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "Не удалось подготовить пакет: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Неподдерживаемое сжатие в элементе {name}."
 

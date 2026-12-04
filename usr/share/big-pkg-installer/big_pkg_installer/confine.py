@@ -9,16 +9,31 @@ import subprocess
 from pathlib import Path
 
 
-def confined_process(argv: list[str], writable: Path, env: dict[str, str]) -> subprocess.Popen[str]:
-    """Start ``argv`` in ``writable`` with no network; stdout and stderr come merged, one line at a time."""
+def confined_process(
+    argv: list[str], writable: Path, env: dict[str, str], readable: tuple[Path, ...] = ()
+) -> subprocess.Popen[str]:
+    """Start ``argv`` in ``writable`` with no network; stdout and stderr come merged, one line at a time.
+
+    ``readable`` names files outside the host's read-only view the step reads,
+    such as a package under /run or /tmp.
+    """
     path = str(writable)
     # Under fakeroot (an exported PKGBUILD) the preload would make bwrap take itself for root.
-    env = {name: value for name, value in env.items() if name != "LD_PRELOAD"}
+    env = {name: value for name, value in env.items() if name not in {"LD_PRELOAD", "DBUS_SESSION_BUS_ADDRESS"}}
+    env["TMPDIR"] = "/tmp"
     sandbox = [
         "bwrap",
         "--ro-bind", "/", "/",
+        # A read-only mount does not stop connect(): empty /run and /tmp hide the
+        # session bus, the user's systemd and the other sockets kept there.
+        "--tmpfs", "/run",
+        "--tmpfs", "/tmp",
         "--dev", "/dev",
         "--proc", "/proc",
+    ]
+    for extra in readable:
+        sandbox += ["--ro-bind", str(extra), str(extra)]
+    sandbox += [
         "--bind", path, path,
         "--chdir", path,
         "--unshare-all",
@@ -35,3 +50,12 @@ def confined_process(argv: list[str], writable: Path, env: dict[str, str]) -> su
         errors="replace",
         bufsize=1,
     )
+
+
+def stop(proc: subprocess.Popen[str]) -> None:
+    """End ``proc`` and wait until nothing in its sandbox runs: its output closes only then."""
+    proc.terminate()
+    assert proc.stdout is not None  # confined_process pipes it
+    for _line in proc.stdout:
+        pass
+    proc.wait()

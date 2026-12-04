@@ -140,6 +140,10 @@ msgstr "이 파일은 Debian 패키지가 아닙니다 (ar 헤더가 없습니�
 msgid "The Debian package is truncated or corrupted."
 msgstr "Debian 패키지가 잘렸거나 손상되었습니다."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "패키지를 준비할 수 없습니다: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "멤버 {name}의 압축 방식은 지원되지 않습니다."
 

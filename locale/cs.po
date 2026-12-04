@@ -140,6 +140,10 @@ msgstr "Soubor není balíček Debianu (chybí hlavička ar)."
 msgid "The Debian package is truncated or corrupted."
 msgstr "Balíček Debianu je zkrácený nebo poškozený."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "Balíček se nepodařilo připravit: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Nepodporovaná komprese v části {name}."
 

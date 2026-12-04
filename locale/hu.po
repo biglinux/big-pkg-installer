@@ -140,6 +140,10 @@ msgstr "A fájl nem Debian-csomag (hiányzik az ar fejléc)."
 msgid "The Debian package is truncated or corrupted."
 msgstr "A Debian-csomag csonka vagy sérült."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "A csomagot nem sikerült előkészíteni: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Nem támogatott tömörítés a(z) {name} elemben."
 

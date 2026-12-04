@@ -140,6 +140,10 @@ msgstr "Filen er ikke en Debian-pakke (ar-header mangler)."
 msgid "The Debian package is truncated or corrupted."
 msgstr "Debian-pakken er afkortet eller beskadiget."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "Pakken kunne ikke forberedes: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Komprimeringen i delen {name} understøttes ikke."
 

@@ -140,6 +140,10 @@ msgstr "该文件不是 Debian 软件包（缺少 ar 头）。"
 msgid "The Debian package is truncated or corrupted."
 msgstr "Debian 软件包被截断或已损坏。"
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "无法准备软件包：{detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "不支持成员 {name} 的压缩格式。"
 

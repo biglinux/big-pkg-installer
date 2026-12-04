@@ -140,6 +140,10 @@ msgstr "Skráin er ekki Debian-pakki (ar-haus vantar)."
 msgid "The Debian package is truncated or corrupted."
 msgstr "Debian-pakkinn er styttur eða skemmdur."
 
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
+msgstr "Ekki tókst að undirbúa pakkann: {detail}"
+
 msgid "Unsupported compression in member {name}."
 msgstr "Óstudd þjöppun í hlutanum {name}."
 
