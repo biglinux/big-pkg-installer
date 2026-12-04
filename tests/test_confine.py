@@ -16,6 +16,22 @@ from conftest import has_makepkg
 
 pytestmark = pytest.mark.skipif(shutil.which("bwrap") is None, reason="bubblewrap not available")
 
+
+@pytest.fixture(scope="module")
+def sandbox():
+    """Skip where this machine cannot create the namespaces the sandbox needs:
+    build containers often forbid them, and these tests then measure nothing.
+    The probe is plain bwrap, so a sandbox the program broke still fails."""
+    probe = subprocess.run(
+        ["bwrap", "--unshare-all", "--ro-bind", "/", "/", "/usr/bin/true"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if probe.returncode != 0:
+        pytest.skip(f"bubblewrap cannot create a namespace here: {probe.stderr.strip()}")
+
+
 CONTROL = "Package: {name}\nVersion: 1.0\nArchitecture: amd64\nMaintainer: x <x@example.com>\nDescription: x\n"
 
 
@@ -75,6 +91,7 @@ def _quirk_removal(outside):
     return "chatgpt", [{"name": "./etc", "type": "symlink", "target": str(outside)}]
 
 
+@pytest.mark.usefixtures("sandbox")
 @pytest.mark.parametrize("package", [_usr_link, _stale_merge, _deferred_mode, _quirk_removal])
 def test_tree_steps_stay_in_workdir(make_deb, tmp_path, package):
     """Guards: security refusal: extraction, layout merge and quirks cannot write through a package's link."""
@@ -145,6 +162,7 @@ def test_ownership_stays_in_workdir(make_deb, tmp_path):
     assert _snapshot(outside) == before
 
 
+@pytest.mark.usefixtures("sandbox")
 @pytest.mark.parametrize("place", ["tmp", "home"])
 def test_host_sockets_stay_out_of_reach(tmp_path, place):
     """Guards: security refusal: a read-only mount does not stop connect() to a host socket."""
@@ -172,6 +190,7 @@ def test_host_sockets_stay_out_of_reach(tmp_path, place):
         shutil.rmtree(folder)
 
 
+@pytest.mark.usefixtures("sandbox")
 def test_package_under_tmp_is_converted(make_deb, tmp_path):
     """The sandbox's own /tmp hides the host's, so the package is bound in by name."""
     import tempfile
