@@ -42,7 +42,18 @@ def prepare_tree(
     root.mkdir(parents=True, exist_ok=True)
     # makepkg links its sources into src/: bwrap binds a file, not a link to one.
     package = package.resolve()
-    argv = [sys.executable, "-P", "-m", "big_pkg_installer.prepare", CONFINED, str(package), str(root), arch]
+    # The running interpreter, not sys.executable: Python resolves that from
+    # argv[0], which the graphical launcher's `exec -a` sets to its own name.
+    argv = [
+        os.readlink("/proc/self/exe"),
+        "-P",
+        "-m",
+        "big_pkg_installer.prepare",
+        CONFINED,
+        str(package),
+        str(root),
+        arch,
+    ]
     proc = confined_process(argv, root, {**os.environ, "PYTHONPATH": str(APP_DIR)}, readable=(package, APP_DIR))
     assert proc.stdout is not None  # confined_process pipes it
     result_line = None
