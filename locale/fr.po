@@ -744,3 +744,40 @@ msgstr "Le script {script} est écrit en Lua pour RPM lui-même et a été ignor
 
 msgid "The {script} script configures a DNF/YUM repository; that part has no effect on this system."
 msgstr "Le script {script} configure un dépôt DNF/YUM ; cette partie n’a aucun effet sur ce système."
+
+#, fuzzy
+#| msgid "Installs the program inside a separate Ubuntu on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgid "Installs the program inside a separate Ubuntu or Debian on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Installe le programme dans un système Ubuntu ou Debian séparé sur cet ordinateur. Cette méthode fonctionne avec plus de programmes, mais la première fois, elle prépare un système complet, ce qui occupe de l’espace disque."
+
+#, fuzzy
+#| msgid "Installs the program inside a separate Fedora on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgid "Installs the program inside a separate Fedora or openSUSE on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Installe le programme dans un système Fedora ou openSUSE séparé sur cet ordinateur. Cette méthode fonctionne avec plus de programmes, mais la première fois, elle prépare un système complet, ce qui occupe de l’espace disque."
+
+msgid "How to install it"
+msgstr "Comment l’installer"
+
+msgid "Convert and install directly"
+msgstr "Convertir et installer directement"
+
+msgid "Turns the package into a program of this system. It takes less space, but not every program works this way."
+msgstr "Transforme le paquet en programme de ce système. Cela prend moins de place, mais tous les programmes ne fonctionnent pas ainsi."
+
+msgid "Install in a separate system (Distrobox)"
+msgstr "Installer dans un système séparé (Distrobox)"
+
+msgid "Install in a separate system"
+msgstr "Installer dans un système séparé"
+
+msgid "This program could not be converted"
+msgstr "Ce programme n’a pas pu être converti"
+
+msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
+msgstr "Votre ordinateur n’a pas été modifié. Vous pouvez essayer de l’installer dans un système séparé (Distrobox)."
+
+msgid "Pamac could not be opened"
+msgstr "Pamac n’a pas pu être ouvert"
+
+msgid "The package was not installed."
+msgstr "Le paquet n’a pas été installé."

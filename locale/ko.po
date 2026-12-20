@@ -742,3 +742,40 @@ msgstr "{script} 스크립트는 RPM 자체용으로 Lua로 작성되어 건너�
 
 msgid "The {script} script configures a DNF/YUM repository; that part has no effect on this system."
 msgstr "{script} 스크립트는 DNF/YUM 저장소를 설정합니다. 이 부분은 이 시스템에 영향을 주지 않습니다."
+
+#, fuzzy
+#| msgid "Installs the program inside a separate Ubuntu on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgid "Installs the program inside a separate Ubuntu or Debian on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "이 컴퓨터의 별도 Ubuntu 또는 Debian 안에 프로그램을 설치합니다. 더 많은 프로그램에서 작동하지만, 처음에는 전체 시스템을 준비하므로 디스크 공간을 차지합니다."
+
+#, fuzzy
+#| msgid "Installs the program inside a separate Fedora on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgid "Installs the program inside a separate Fedora or openSUSE on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "이 컴퓨터의 별도 Fedora 또는 openSUSE 안에 프로그램을 설치합니다. 더 많은 프로그램에서 작동하지만, 처음에는 전체 시스템을 준비하므로 디스크 공간을 차지합니다."
+
+msgid "How to install it"
+msgstr "설치 방법"
+
+msgid "Convert and install directly"
+msgstr "변환하여 직접 설치"
+
+msgid "Turns the package into a program of this system. It takes less space, but not every program works this way."
+msgstr "패키지를 이 시스템의 프로그램으로 변환합니다. 공간은 덜 차지하지만 모든 프로그램이 이 방식으로 작동하지는 않습니다."
+
+msgid "Install in a separate system (Distrobox)"
+msgstr "별도 시스템에 설치(Distrobox)"
+
+msgid "Install in a separate system"
+msgstr "별도 시스템에 설치"
+
+msgid "This program could not be converted"
+msgstr "이 프로그램을 변환할 수 없습니다"
+
+msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
+msgstr "컴퓨터는 변경되지 않았습니다. 별도 시스템(Distrobox)에 설치해 볼 수 있습니다."
+
+msgid "Pamac could not be opened"
+msgstr "Pamac을 열 수 없습니다"
+
+msgid "The package was not installed."
+msgstr "패키지가 설치되지 않았습니다."

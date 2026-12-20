@@ -744,3 +744,40 @@ msgstr "Skript {script} on kirjutatud Luas RPM-i enda jaoks ja jäeti vahele."
 
 msgid "The {script} script configures a DNF/YUM repository; that part has no effect on this system."
 msgstr "Skript {script} seadistab DNF/YUM-i hoidla; see osa ei mõjuta seda süsteemi."
+
+#, fuzzy
+#| msgid "Installs the program inside a separate Ubuntu on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgid "Installs the program inside a separate Ubuntu or Debian on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Paigaldab programmi selles arvutis eraldi Ubuntu või Debian süsteemi sisse. See töötab rohkemate programmidega, kuid esimesel korral valmistab ette terve süsteemi, mis võtab kettaruumi."
+
+#, fuzzy
+#| msgid "Installs the program inside a separate Fedora on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgid "Installs the program inside a separate Fedora or openSUSE on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Paigaldab programmi selles arvutis eraldi Fedora või openSUSE süsteemi sisse. See töötab rohkemate programmidega, kuid esimesel korral valmistab ette terve süsteemi, mis võtab kettaruumi."
+
+msgid "How to install it"
+msgstr "Kuidas paigaldada"
+
+msgid "Convert and install directly"
+msgstr "Teisenda ja paigalda otse"
+
+msgid "Turns the package into a program of this system. It takes less space, but not every program works this way."
+msgstr "Teeb paketist selle süsteemi programmi. See võtab vähem ruumi, kuid kõik programmid nii ei tööta."
+
+msgid "Install in a separate system (Distrobox)"
+msgstr "Paigalda eraldi süsteemisse (Distrobox)"
+
+msgid "Install in a separate system"
+msgstr "Paigalda eraldi süsteemisse"
+
+msgid "This program could not be converted"
+msgstr "Seda programmi ei õnnestunud teisendada"
+
+msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
+msgstr "Sinu arvutit ei muudetud. Võid proovida selle paigaldada eraldi süsteemisse (Distrobox)."
+
+msgid "Pamac could not be opened"
+msgstr "Pamaci ei õnnestunud avada"
+
+msgid "The package was not installed."
+msgstr "Paketti ei paigaldatud."

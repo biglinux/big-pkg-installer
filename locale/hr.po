@@ -746,3 +746,40 @@ msgstr "Skripta {script} napisana je u Lua za sam RPM i preskočena je."
 
 msgid "The {script} script configures a DNF/YUM repository; that part has no effect on this system."
 msgstr "Skripta {script} konfigurira DNF/YUM repozitorij; taj dio nema učinka na ovaj sustav."
+
+#, fuzzy
+#| msgid "Installs the program inside a separate Ubuntu on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgid "Installs the program inside a separate Ubuntu or Debian on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Instalira program u zasebni sustav Ubuntu ili Debian na ovom računalu. Radi s više programa, ali prvi put priprema cijeli sustav, koji zauzima prostor na disku."
+
+#, fuzzy
+#| msgid "Installs the program inside a separate Fedora on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgid "Installs the program inside a separate Fedora or openSUSE on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Instalira program u zasebni sustav Fedora ili openSUSE na ovom računalu. Radi s više programa, ali prvi put priprema cijeli sustav, koji zauzima prostor na disku."
+
+msgid "How to install it"
+msgstr "Kako instalirati"
+
+msgid "Convert and install directly"
+msgstr "Pretvori i izravno instaliraj"
+
+msgid "Turns the package into a program of this system. It takes less space, but not every program works this way."
+msgstr "Pretvara paket u program ovog sustava. Zauzima manje prostora, ali ne radi svaki program na ovaj način."
+
+msgid "Install in a separate system (Distrobox)"
+msgstr "Instaliraj u zasebni sustav (Distrobox)"
+
+msgid "Install in a separate system"
+msgstr "Instaliraj u zasebni sustav"
+
+msgid "This program could not be converted"
+msgstr "Ovaj program nije bilo moguće pretvoriti"
+
+msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
+msgstr "Vaše računalo nije promijenjeno. Program možete pokušati instalirati u zasebni sustav (Distrobox)."
+
+msgid "Pamac could not be opened"
+msgstr "Pamac se nije mogao otvoriti"
+
+msgid "The package was not installed."
+msgstr "Paket nije instaliran."

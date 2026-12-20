@@ -744,3 +744,40 @@ msgstr "הסקריפט {script} כתוב ב-Lua עבור RPM עצמו ולכן �
 
 msgid "The {script} script configures a DNF/YUM repository; that part has no effect on this system."
 msgstr "הסקריפט {script} מגדיר מאגר DNF/YUM; לחלק זה אין השפעה על מערכת זו."
+
+#, fuzzy
+#| msgid "Installs the program inside a separate Ubuntu on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgid "Installs the program inside a separate Ubuntu or Debian on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "מתקין את התוכנית בתוך מערכת Ubuntu או Debian נפרדת במחשב זה. היא פועלת עם יותר תוכניות, אך בפעם הראשונה היא מכינה מערכת שלמה, שתופסת מקום בדיסק."
+
+#, fuzzy
+#| msgid "Installs the program inside a separate Fedora on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgid "Installs the program inside a separate Fedora or openSUSE on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "מתקין את התוכנית בתוך מערכת Fedora או openSUSE נפרדת במחשב זה. היא פועלת עם יותר תוכניות, אך בפעם הראשונה היא מכינה מערכת שלמה, שתופסת מקום בדיסק."
+
+msgid "How to install it"
+msgstr "איך להתקין"
+
+msgid "Convert and install directly"
+msgstr "המרה והתקנה ישירה"
+
+msgid "Turns the package into a program of this system. It takes less space, but not every program works this way."
+msgstr "ממיר את החבילה לתוכנית של מערכת זו. זה תופס פחות מקום, אך לא כל תוכנית פועלת כך."
+
+msgid "Install in a separate system (Distrobox)"
+msgstr "התקנה במערכת נפרדת (Distrobox)"
+
+msgid "Install in a separate system"
+msgstr "התקנה במערכת נפרדת"
+
+msgid "This program could not be converted"
+msgstr "לא ניתן היה להמיר תוכנית זו"
+
+msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
+msgstr "לא בוצע שינוי במחשב שלך. אפשר לנסות להתקין אותה במערכת נפרדת (Distrobox)."
+
+msgid "Pamac could not be opened"
+msgstr "לא ניתן היה לפתוח את Pamac"
+
+msgid "The package was not installed."
+msgstr "החבילה לא הותקנה."

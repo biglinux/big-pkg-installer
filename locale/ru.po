@@ -746,3 +746,40 @@ msgstr "Скрипт {script} написан на Lua для самого RPM и
 
 msgid "The {script} script configures a DNF/YUM repository; that part has no effect on this system."
 msgstr "Скрипт {script} настраивает репозиторий DNF/YUM; эта часть не действует в этой системе."
+
+#, fuzzy
+#| msgid "Installs the program inside a separate Ubuntu on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgid "Installs the program inside a separate Ubuntu or Debian on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Устанавливает программу в отдельную систему Ubuntu или Debian на этом компьютере. Подходит для большего числа программ, но при первом использовании подготавливает целую систему, которая занимает место на диске."
+
+#, fuzzy
+#| msgid "Installs the program inside a separate Fedora on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgid "Installs the program inside a separate Fedora or openSUSE on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Устанавливает программу в отдельную систему Fedora или openSUSE на этом компьютере. Подходит для большего числа программ, но при первом использовании подготавливает целую систему, которая занимает место на диске."
+
+msgid "How to install it"
+msgstr "Как установить"
+
+msgid "Convert and install directly"
+msgstr "Преобразовать и установить напрямую"
+
+msgid "Turns the package into a program of this system. It takes less space, but not every program works this way."
+msgstr "Превращает пакет в программу этой системы. Занимает меньше места, но не каждая программа так работает."
+
+msgid "Install in a separate system (Distrobox)"
+msgstr "Установить в отдельную систему (Distrobox)"
+
+msgid "Install in a separate system"
+msgstr "Установить в отдельную систему"
+
+msgid "This program could not be converted"
+msgstr "Не удалось преобразовать эту программу"
+
+msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
+msgstr "Ваш компьютер не изменился. Можно попробовать установить программу в отдельную систему (Distrobox)."
+
+msgid "Pamac could not be opened"
+msgstr "Не удалось открыть Pamac"
+
+msgid "The package was not installed."
+msgstr "Пакет не установлен."
