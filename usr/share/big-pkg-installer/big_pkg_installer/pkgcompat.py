@@ -26,6 +26,11 @@ _IGNORED_FLAGS = {
 }
 _YES_FLAGS = {"-y", "--yes", "--assume-yes", "--force-yes"}
 
+# How a finished check for updates may answer besides 0: pamac with 100 when there
+# are updates and 4 when a source could not be asked, checkupdates with 2 when
+# there are none.
+_CHECK_DONE = {"pamac": frozenset({4, 100}), "checkupdates": frozenset({2})}
+
 
 # --------------------------------------------------------------- the plan
 @dataclass
@@ -38,6 +43,8 @@ class Plan:
     pacman: str = ""
     pamac: str = ""
     run: list[str] | None = None
+    # Statuses of ``run`` after which the typed command did its work.
+    done_statuses: frozenset[int] = frozenset()
     notes: list[str] = field(default_factory=list)
     show_help: bool = False
     help_topic: str = ""
@@ -100,7 +107,8 @@ class Translator:
             return self._pacman(*pacman_args, root=True)
         return self._pamac(*pamac_args, confirm_flag=True)
 
-    def plan(self, action: str, pacman: list[str], pamac: list[str] | None, run: list[str] | None, *notes: str) -> Plan:
+    def plan(self, action: str, pacman: list[str], pamac: list[str] | None, run: list[str] | None, *notes: str,
+             done_statuses: frozenset[int] = frozenset()) -> Plan:
         return Plan(
             tool=self.tool,
             typed=self.args,
@@ -108,6 +116,7 @@ class Translator:
             pacman=_q(pacman),
             pamac=_q(pamac) if pamac else "",
             run=run,
+            done_statuses=done_statuses,
             notes=list(notes),
         )
 
@@ -125,6 +134,7 @@ class Translator:
                 upgrade="sudo pacman -Syu" if not _have("pamac") else "pamac upgrade",
             ),
             _("Never run “pacman -Sy” alone: refreshing without upgrading can break the system."),
+            done_statuses=_CHECK_DONE[cmd[0]],
         )
 
     def upgrade(self) -> Plan:
@@ -250,7 +260,8 @@ class Translator:
 
     def list_upgradable(self) -> Plan:
         run = ["pamac", "checkupdates"] if _have("pamac") else ["checkupdates"]
-        return self.plan("list-upgradable", ["pacman", "-Qu"], ["pamac", "checkupdates"], run)
+        return self.plan("list-upgradable", ["pacman", "-Qu"], ["pamac", "checkupdates"], run,
+                         done_statuses=_CHECK_DONE[run[0]])
 
     def list_manual(self) -> Plan:
         return self.plan("list-manual", ["pacman", "-Qe"], ["pamac", "list", "--explicitly-installed"],
@@ -450,7 +461,11 @@ class Translator:
         if not self.words:
             return self.help()
         cmd, rest = self.words[0], self.words[1:]
-        if cmd in ("check-update", "check-upgrade", "makecache"):
+        if cmd in ("check-update", "check-upgrade"):
+            plan = self.refresh()
+            plan.done_statuses = frozenset()  # dnf answers 100 too when there are updates
+            return plan
+        if cmd == "makecache":
             return self.refresh()
         if cmd in ("upgrade", "update", "distro-sync", "dsync", "upgrade-minimal", "update-minimal"):
             return self.upgrade()
@@ -792,6 +807,17 @@ def main(argv: list[str] | None = None) -> int:
     if os.environ.get("BIG_PKG_COMPAT_DRY_RUN"):
         return 0
     try:
+        if plan.done_statuses:
+            import signal
+            import subprocess
+
+            # Ctrl+C reaches the command too, which ends when it has cleaned up. A
+            # handler, unlike SIG_IGN, is not inherited by it.
+            signal.signal(signal.SIGINT, lambda *_: None)
+            status = subprocess.call(plan.run)
+            if status in plan.done_statuses:
+                return 0
+            return 128 - status if status < 0 else status
         os.execvp(plan.run[0], plan.run)
     except FileNotFoundError:
         sys.stderr.write(err_style(_("Command not found: {cmd}").format(cmd=plan.run[0]), RED, BOLD) + "\n")
