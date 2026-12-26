@@ -29,9 +29,10 @@ checkdepends=('python-pytest' 'rpm-tools')
 # older builds of that package still ship them.
 # Formerly "debtap-mod": the old package is replaced automatically and the
 # old commands (debtap-mod, debtap-gui, gdebi-gtk) still work.
-provides=("debtap-mod=${pkgver}")
-replaces=('debtap-mod')
-conflicts=('debtap-mod' 'biglinux-improve-compatibility<26.10.07')
+# rpmtoarch, the older .rpm converter, gives way to this package too.
+provides=("debtap-mod=${pkgver}" 'rpmtoarch')
+replaces=('debtap-mod' 'rpmtoarch')
+conflicts=('debtap-mod' 'rpmtoarch' 'biglinux-improve-compatibility<26.10.07')
 
 check() {
     if [ -d "${srcdir}/${pkgname}/${pkgname}" ]; then
