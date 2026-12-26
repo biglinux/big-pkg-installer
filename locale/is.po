@@ -766,14 +766,5 @@ msgstr "Setja upp í aðskildu kerfi (Distrobox)"
 msgid "Install in a separate system"
 msgstr "Setja upp í aðskildu kerfi"
 
-msgid "This program could not be converted"
-msgstr "Ekki var hægt að umbreyta þessu forriti"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "Tölvunni þinni var ekki breytt. Þú getur reynt að setja það upp í aðskildu kerfi (Distrobox)."
-
 msgid "Pamac could not be opened"
 msgstr "Ekki tókst að opna Pamac"
-
-msgid "The package was not installed."
-msgstr "Pakkinn var ekki settur upp."

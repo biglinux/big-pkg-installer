@@ -766,14 +766,5 @@ msgstr "Paigalda eraldi süsteemisse (Distrobox)"
 msgid "Install in a separate system"
 msgstr "Paigalda eraldi süsteemisse"
 
-msgid "This program could not be converted"
-msgstr "Seda programmi ei õnnestunud teisendada"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "Sinu arvutit ei muudetud. Võid proovida selle paigaldada eraldi süsteemisse (Distrobox)."
-
 msgid "Pamac could not be opened"
 msgstr "Pamaci ei õnnestunud avada"
-
-msgid "The package was not installed."
-msgstr "Paketti ei paigaldatud."

@@ -764,14 +764,5 @@ msgstr "別システムにインストール（Distrobox）"
 msgid "Install in a separate system"
 msgstr "別システムにインストール"
 
-msgid "This program could not be converted"
-msgstr "このプログラムを変換できませんでした"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "コンピューターは変更されていません。別システム（Distrobox）にインストールしてみることができます。"
-
 msgid "Pamac could not be opened"
 msgstr "Pamacを開けませんでした"
-
-msgid "The package was not installed."
-msgstr "パッケージはインストールされませんでした。"

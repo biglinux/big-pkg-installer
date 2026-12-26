@@ -766,14 +766,5 @@ msgstr "Telepítés különálló rendszerbe (Distrobox)"
 msgid "Install in a separate system"
 msgstr "Telepítés különálló rendszerbe"
 
-msgid "This program could not be converted"
-msgstr "Ezt a programot nem sikerült átalakítani"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "A számítógépe nem változott. Megpróbálhatja különálló rendszerbe (Distrobox) telepíteni."
-
 msgid "Pamac could not be opened"
 msgstr "A Pamac megnyitása nem sikerült"
-
-msgid "The package was not installed."
-msgstr "A csomag nem lett telepítve."

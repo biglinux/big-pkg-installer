@@ -768,14 +768,5 @@ msgstr "Nainstalovat do samostatného systému (Distrobox)"
 msgid "Install in a separate system"
 msgstr "Nainstalovat do samostatného systému"
 
-msgid "This program could not be converted"
-msgstr "Tento program se nepodařilo převést"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "Váš počítač se nezměnil. Můžete zkusit program nainstalovat do samostatného systému (Distrobox)."
-
 msgid "Pamac could not be opened"
 msgstr "Pamac se nepodařilo otevřít"
-
-msgid "The package was not installed."
-msgstr "Balíček nebyl nainstalován."

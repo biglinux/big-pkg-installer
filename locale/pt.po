@@ -766,14 +766,5 @@ msgstr "Instalar em um sistema separado (Distrobox)"
 msgid "Install in a separate system"
 msgstr "Instalar em um sistema separado"
 
-msgid "This program could not be converted"
-msgstr "Não foi possível converter este programa"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "Seu computador não foi alterado. Você pode tentar instalá-lo em um sistema separado (Distrobox)."
-
 msgid "Pamac could not be opened"
 msgstr "Não foi possível abrir o Pamac"
-
-msgid "The package was not installed."
-msgstr "O pacote não foi instalado."

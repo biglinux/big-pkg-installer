@@ -517,12 +517,6 @@ msgstr ""
 msgid "The package could not be converted"
 msgstr ""
 
-msgid "This program could not be converted"
-msgstr ""
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr ""
-
 msgid "Dependencies are not available"
 msgstr ""
 
@@ -560,9 +554,6 @@ msgid "An error happened while installing the package. See the details below."
 msgstr ""
 
 msgid "Pamac could not be opened"
-msgstr ""
-
-msgid "The package was not installed."
 msgstr ""
 
 msgid "The application could not be started"

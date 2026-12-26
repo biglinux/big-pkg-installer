@@ -766,14 +766,5 @@ msgstr "Инсталиране в отделна система (Distrobox)"
 msgid "Install in a separate system"
 msgstr "Инсталиране в отделна система"
 
-msgid "This program could not be converted"
-msgstr "Тази програма не можа да бъде преобразувана"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "Компютърът ви не е променен. Можете да опитате да я инсталирате в отделна система (Distrobox)."
-
 msgid "Pamac could not be opened"
 msgstr "Pamac не можа да бъде отворен"
-
-msgid "The package was not installed."
-msgstr "Пакетът не беше инсталиран."

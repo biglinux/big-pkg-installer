@@ -768,14 +768,5 @@ msgstr "Instaliraj u zasebni sustav (Distrobox)"
 msgid "Install in a separate system"
 msgstr "Instaliraj u zasebni sustav"
 
-msgid "This program could not be converted"
-msgstr "Ovaj program nije bilo moguće pretvoriti"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "Vaše računalo nije promijenjeno. Program možete pokušati instalirati u zasebni sustav (Distrobox)."
-
 msgid "Pamac could not be opened"
 msgstr "Pamac se nije mogao otvoriti"
-
-msgid "The package was not installed."
-msgstr "Paket nije instaliran."

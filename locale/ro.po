@@ -768,14 +768,5 @@ msgstr "Instalează într-un sistem separat (Distrobox)"
 msgid "Install in a separate system"
 msgstr "Instalează într-un sistem separat"
 
-msgid "This program could not be converted"
-msgstr "Acest program nu a putut fi convertit"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "Calculatorul tău nu a fost modificat. Poți încerca să-l instalezi într-un sistem separat (Distrobox)."
-
 msgid "Pamac could not be opened"
 msgstr "Pamac nu a putut fi deschis"
-
-msgid "The package was not installed."
-msgstr "Pachetul nu a fost instalat."

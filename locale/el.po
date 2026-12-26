@@ -766,14 +766,5 @@ msgstr "Εγκατάσταση σε ξεχωριστό σύστημα (Distrobox
 msgid "Install in a separate system"
 msgstr "Εγκατάσταση σε ξεχωριστό σύστημα"
 
-msgid "This program could not be converted"
-msgstr "Δεν ήταν δυνατή η μετατροπή αυτού του προγράμματος"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "Ο υπολογιστής σας δεν άλλαξε. Μπορείτε να δοκιμάσετε να το εγκαταστήσετε σε ξεχωριστό σύστημα (Distrobox)."
-
 msgid "Pamac could not be opened"
 msgstr "Δεν ήταν δυνατό το άνοιγμα του Pamac"
-
-msgid "The package was not installed."
-msgstr "Το πακέτο δεν εγκαταστάθηκε."

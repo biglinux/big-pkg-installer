@@ -766,14 +766,5 @@ msgstr "התקנה במערכת נפרדת (Distrobox)"
 msgid "Install in a separate system"
 msgstr "התקנה במערכת נפרדת"
 
-msgid "This program could not be converted"
-msgstr "לא ניתן היה להמיר תוכנית זו"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "לא בוצע שינוי במחשב שלך. אפשר לנסות להתקין אותה במערכת נפרדת (Distrobox)."
-
 msgid "Pamac could not be opened"
 msgstr "לא ניתן היה לפתוח את Pamac"
-
-msgid "The package was not installed."
-msgstr "החבילה לא הותקנה."

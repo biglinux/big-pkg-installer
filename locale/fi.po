@@ -766,14 +766,5 @@ msgstr "Asenna erilliseen järjestelmään (Distrobox)"
 msgid "Install in a separate system"
 msgstr "Asenna erilliseen järjestelmään"
 
-msgid "This program could not be converted"
-msgstr "Tätä ohjelmaa ei voitu muuntaa"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "Tietokonettasi ei muutettu. Voit yrittää asentaa sen erilliseen järjestelmään (Distrobox)."
-
 msgid "Pamac could not be opened"
 msgstr "Pamacia ei voitu avata"
-
-msgid "The package was not installed."
-msgstr "Pakettia ei asennettu."

@@ -766,14 +766,5 @@ msgstr "Ayrı bir sisteme kur (Distrobox)"
 msgid "Install in a separate system"
 msgstr "Ayrı bir sisteme kur"
 
-msgid "This program could not be converted"
-msgstr "Bu program dönüştürülemedi"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "Bilgisayarınız değiştirilmedi. Ayrı bir sisteme (Distrobox) kurmayı deneyebilirsiniz."
-
 msgid "Pamac could not be opened"
 msgstr "Pamac açılamadı"
-
-msgid "The package was not installed."
-msgstr "Paket kurulmadı."

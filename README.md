@@ -103,7 +103,7 @@ big-pkg-installer-gui package.rpm
 
 | | |
 |---|---|
-| <img src="docs/screenshots/details-deb.png" width="100%" alt="Package details"> | **1. Selected package** — name, version, architecture, size, maintainer, website and description. A hint appears when a native package with the same name exists in the repositories. |
+| <img src="docs/screenshots/details-deb.png" width="100%" alt="Package details"> | **1. Selected package** — name, version, architecture, size, maintainer, website and description. A hint appears when a native package with the same name exists in the repositories. With Pamac and its Distrobox plugin installed, this step asks whether to convert the package or to install it in a separate system of its own distribution. |
 | <img src="docs/screenshots/dependencies.png" width="100%" alt="Dependencies"> | **2. Dependencies** — the exact list of packages pacman will install, with versions and total size. *Other information* shows the final package name, the menu entry, warnings and the scripts that will run as administrator. |
 | <img src="docs/screenshots/installing.png" width="100%" alt="Installing"> | **3. Installing** — after the system password prompt (polkit), progress follows pacman step by step: preparing, downloading, installing, configuring. |
 | <img src="docs/screenshots/success.png" width="100%" alt="Installed"> | **4. Done** — shows the name used in the applications menu and offers to open the program. |

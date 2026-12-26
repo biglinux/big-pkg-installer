@@ -764,14 +764,5 @@ msgstr "安装到独立系统（Distrobox）"
 msgid "Install in a separate system"
 msgstr "安装到独立系统"
 
-msgid "This program could not be converted"
-msgstr "无法转换此程序"
-
-msgid "Your computer was not changed. You can try installing it in a separate system (Distrobox)."
-msgstr "您的计算机未被更改。您可以尝试将其安装到独立系统（Distrobox）。"
-
 msgid "Pamac could not be opened"
 msgstr "无法打开 Pamac"
-
-msgid "The package was not installed."
-msgstr "软件包未安装。"

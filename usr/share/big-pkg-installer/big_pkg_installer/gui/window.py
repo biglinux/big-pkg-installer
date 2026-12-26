@@ -46,12 +46,17 @@ PAMAC_DESKTOP_ID = "org.manjaro.pamac.manager.desktop"
 DISTROBOX_MANIFEST = Path("/usr/share/pamac/extensions/distrobox/manifest.toml")
 
 
+def _desktop_app(file_id: str) -> Gio.DesktopAppInfo | None:
+    try:
+        return Gio.DesktopAppInfo.new(file_id)
+    except TypeError:  # what PyGObject raises for an entry that is not installed
+        return None
+
+
 def _separate_system_app() -> Gio.DesktopAppInfo | None:
     """Pamac, when it and its Distrobox plugin are installed: it installs a
     package file in a separate system of the distribution it was made for."""
-    if not DISTROBOX_MANIFEST.is_file():
-        return None
-    return Gio.DesktopAppInfo.new(PAMAC_DESKTOP_ID)
+    return _desktop_app(PAMAC_DESKTOP_ID) if DISTROBOX_MANIFEST.is_file() else None
 
 
 def _convert_labels() -> list[str]:
@@ -192,7 +197,6 @@ class InstallerWindow(Adw.ApplicationWindow):
             hint.add(row)
             box.append(hint)
 
-        # The decision leads; the package's facts follow for whoever reads them.
         separate = _separate_system_app()
         if separate is not None:
             box.append(self._install_ways(conv, separate))
@@ -244,19 +248,19 @@ class InstallerWindow(Adw.ApplicationWindow):
         """The two ways to install, said with the same weight: neither is
         suggested over the other."""
         if conv.deb.kind == "deb":
-            apart = _("Installs the program inside a separate Ubuntu or Debian on this computer. It works with "
-                      "more programs, but the first time it prepares a whole system, which takes disk space.")
+            separately = _("Installs the program inside a separate Ubuntu or Debian on this computer. It works with "
+                           "more programs, but the first time it prepares a whole system, which takes disk space.")
         else:
-            apart = _("Installs the program inside a separate Fedora or openSUSE on this computer. It works "
-                      "with more programs, but the first time it prepares a whole system, which takes disk space.")
+            separately = _("Installs the program inside a separate Fedora or openSUSE on this computer. It works "
+                           "with more programs, but the first time it prepares a whole system, which takes disk space.")
         group = Adw.PreferencesGroup(title=_("How to install it"))
         for title, subtitle, chosen in (
             (_("Convert and install directly"),
              _("Turns the package into a program of this system. It takes less space, but not every program "
                "works this way."),
              lambda *_a: self._start_conversion()),
-            (_("Install in a separate system (Distrobox)"), apart,
-             lambda *_a, app=separate: self._install_apart(app)),
+            (_("Install in a separate system (Distrobox)"), separately,
+             lambda *_a: self._install_separately(separate)),
         ):
             row = Adw.ActionRow(title=title, subtitle=subtitle, activatable=True, use_markup=False)
             row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
@@ -415,26 +419,25 @@ class InstallerWindow(Adw.ApplicationWindow):
 
     def _page_failure(self, title: str, description: str, details: str = "",
                       separate: Gio.DesktopAppInfo | None = None) -> Gtk.Widget:
-        """A failure, with the details folded where `separate` offers the
-        other way to install."""
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         box.append(status_icon("error", CROSS_ICON))
         box.append(label(title, "title-2"))
         box.append(label(description))
         full = "\n".join(self.log_lines) or details
         if details:
-            expander = Gtk.Expander(label=_("Error details"), expanded=separate is None, margin_top=6)
+            expander = Gtk.Expander(label=_("Error details"), expanded=True, margin_top=6)
             expander.set_child(code_box(details, on_copy=lambda: self._copy(full)))
             box.append(expander)
-        close = button(_("Close"), CROSS_ICON, suggested=separate is None)
-        close.connect("clicked", lambda *_a: self.close())
         if separate is not None:
-            apart = button(_("Install in a separate system"))
-            apart.connect("clicked", lambda *_a: self._install_apart(separate))
-            return scrolled_page(box, action_bar(apart, close), valign_center=True)
+            other_way = button(_("Install in a separate system"))
+            other_way.set_halign(Gtk.Align.CENTER)
+            other_way.connect("clicked", lambda *_a: self._install_separately(separate))
+            box.append(other_way)
         copy = button(_("Copy details"), "edit-copy-symbolic")
         copy.connect("clicked", lambda *_a: self._copy(full))
         copy.set_sensitive(bool(full))
+        close = button(_("Close"), CROSS_ICON, suggested=True)
+        close.connect("clicked", lambda *_a: self.close())
         return scrolled_page(box, action_bar(copy, close), valign_center=True)
 
     def _page_incompatible(self, conv: Conversion) -> Gtk.Widget:
@@ -551,7 +554,7 @@ class InstallerWindow(Adw.ApplicationWindow):
 
     def _on_drop(self, _target, value, _x, _y) -> bool:
         self._on_drag_leave()
-        if self.busy:
+        if self.busy or not self.stack.get_sensitive():
             return False
         files = value.get_files()
         if files and files[0].get_path():
@@ -619,15 +622,9 @@ class InstallerWindow(Adw.ApplicationWindow):
 
     def _on_convert_failed(self, message: str) -> None:
         self.busy = False
-        details = _relevant_error_lines(self.log_lines) or message
-        separate = _separate_system_app()
-        if separate is None:
-            self._show("result", self._page_failure(_("The package could not be converted"), message, details))
-            return
         self._show("result", self._page_failure(
-            _("This program could not be converted"),
-            _("Your computer was not changed. You can try installing it in a separate system (Distrobox)."),
-            details, separate))
+            _("The package could not be converted"), message, _relevant_error_lines(self.log_lines) or message,
+            _separate_system_app()))
 
     def _on_converted(self, preview: installer.TransactionPreview) -> None:
         self.busy = False
@@ -639,7 +636,7 @@ class InstallerWindow(Adw.ApplicationWindow):
             self._show("result", self._page_failure(
                 _("Dependencies are not available"),
                 _("Some packages this program needs were not found in the repositories."),
-                preview.error))
+                preview.error, _separate_system_app()))
             return
         self._show("deps", self._page_dependencies(self.conversion, preview))
 
@@ -743,22 +740,24 @@ class InstallerWindow(Adw.ApplicationWindow):
         self.conversion.cleanup()
 
     # ---------------------------------------------------------- misc
-    def _install_apart(self, app: Gio.DesktopAppInfo) -> None:
+    def _install_separately(self, app: Gio.DesktopAppInfo) -> None:
         """Hands the file to Pamac. Its entry is D-Bus activated, so the launch
-        finishes once Pamac has taken the file and shown its window, and only
-        then does this window close. Its page takes no other choice meanwhile."""
+        finishes once Pamac has accepted the file, and only then does this
+        window close. Its page takes no other choice meanwhile."""
+        self.launched_from = self.get_focus()
         self.stack.set_sensitive(False)
         context = self.get_display().get_app_launch_context()
         app.launch_uris_async([Gio.File.new_for_path(str(self.path)).get_uri()], context, None,
-                              self._on_apart_launched)
+                              self._on_pamac_launched)
 
-    def _on_apart_launched(self, app: Gio.DesktopAppInfo, result: Gio.AsyncResult) -> None:
+    def _on_pamac_launched(self, app: Gio.DesktopAppInfo, result: Gio.AsyncResult) -> None:
         self.stack.set_sensitive(True)
         try:
             app.launch_uris_finish(result)
         except GLib.Error as exc:
-            self._show("result", self._page_failure(
-                _("Pamac could not be opened"), _("The package was not installed."), exc.message))
+            if self.launched_from is not None:
+                self.launched_from.grab_focus()
+            self._toast(f"{_('Pamac could not be opened')}: {exc.message}")
             return
         self.close()
 
@@ -776,7 +775,7 @@ class InstallerWindow(Adw.ApplicationWindow):
             self._toast(exc.message)
 
     def _on_launch(self, _button, file_id: str) -> None:
-        info = Gio.DesktopAppInfo.new(file_id)
+        info = _desktop_app(file_id)
         if info is None:
             self._toast(_("The application could not be started"))
             return

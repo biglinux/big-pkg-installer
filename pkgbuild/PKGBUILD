@@ -23,7 +23,10 @@ depends=(
     'gtk4'
     'libadwaita'
 )
-optdepends=('pamac-gtk: open native packages suggested by the installer')
+optdepends=(
+    'pamac-gtk: open native packages suggested by the installer'
+    'pamac-distrobox-plugin: install a package in a separate system, with pamac-gtk'
+)
 checkdepends=('python-pytest' 'rpm-tools')
 # /usr/local/bin/{apt,apt-get,dnf,yum} moved here from biglinux-improve-compatibility;
 # older builds of that package still ship them.
