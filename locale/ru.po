@@ -747,13 +747,9 @@ msgstr "Скрипт {script} написан на Lua для самого RPM и
 msgid "The {script} script configures a DNF/YUM repository; that part has no effect on this system."
 msgstr "Скрипт {script} настраивает репозиторий DNF/YUM; эта часть не действует в этой системе."
 
-#, fuzzy
-#| msgid "Installs the program inside a separate Ubuntu on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
 msgid "Installs the program inside a separate Ubuntu or Debian on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
 msgstr "Устанавливает программу в отдельную систему Ubuntu или Debian на этом компьютере. Подходит для большего числа программ, но при первом использовании подготавливает целую систему, которая занимает место на диске."
 
-#, fuzzy
-#| msgid "Installs the program inside a separate Fedora on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
 msgid "Installs the program inside a separate Fedora or openSUSE on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
 msgstr "Устанавливает программу в отдельную систему Fedora или openSUSE на этом компьютере. Подходит для большего числа программ, но при первом использовании подготавливает целую систему, которая занимает место на диске."
 

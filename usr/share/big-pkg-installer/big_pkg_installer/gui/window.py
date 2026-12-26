@@ -746,16 +746,14 @@ class InstallerWindow(Adw.ApplicationWindow):
     def _install_apart(self, app: Gio.DesktopAppInfo) -> None:
         """Hands the file to Pamac. Its entry is D-Bus activated, so the launch
         finishes once Pamac has taken the file and shown its window, and only
-        then does this window close."""
-        if self.busy or self.path is None:
-            return
-        self.busy = True
+        then does this window close. Its page takes no other choice meanwhile."""
+        self.stack.set_sensitive(False)
         context = self.get_display().get_app_launch_context()
         app.launch_uris_async([Gio.File.new_for_path(str(self.path)).get_uri()], context, None,
                               self._on_apart_launched)
 
     def _on_apart_launched(self, app: Gio.DesktopAppInfo, result: Gio.AsyncResult) -> None:
-        self.busy = False
+        self.stack.set_sensitive(True)
         try:
             app.launch_uris_finish(result)
         except GLib.Error as exc:
