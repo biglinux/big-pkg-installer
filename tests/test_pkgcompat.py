@@ -255,6 +255,15 @@ def test_interrupted_check_cleans_up(tmp_path):
         assert process.stdout.read() == "cleaned\n"
 
 
+def test_ended_check_ends_the_command(tmp_path):
+    script = "trap 'echo ended; exit 143' TERM\necho started\nwhile :; do /usr/bin/sleep 0.05; done"
+    with _foreign_command(tmp_path, "apt", "update", checker="pamac", script=script) as process:
+        assert process.stdout.readline() == "started\n"
+        process.terminate()
+        assert process.wait(timeout=20) == 143
+        assert process.stdout.read() == "ended\n"
+
+
 def test_main_module_invocation(monkeypatch, capsys):
     monkeypatch.setattr(pkgcompat, "_real_binary", lambda tool: None)
     assert pkgcompat.main(["pkgcompat.py", "dnf", "help"]) == 0

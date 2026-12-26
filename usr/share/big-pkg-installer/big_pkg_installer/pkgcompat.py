@@ -780,6 +780,30 @@ def _real_binary(tool: str) -> str | None:
     return None
 
 
+def _run_to_its_end(argv: list[str]) -> int:
+    """The status of ``argv``, which a SIGTERM sent to this process ends too."""
+    import signal
+    import subprocess
+
+    command = None
+    end_requested = False
+
+    def end(*_) -> None:
+        nonlocal end_requested
+        end_requested = True
+        if command is not None:
+            command.terminate()
+
+    # Ctrl+C reaches the command too, which ends when it has cleaned up. A
+    # handler, unlike SIG_IGN, is not inherited by it.
+    signal.signal(signal.SIGINT, lambda *_: None)
+    signal.signal(signal.SIGTERM, end)
+    command = subprocess.Popen(argv)
+    if end_requested:
+        command.terminate()
+    return command.wait()
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
     tool = os.path.basename(argv[0]) if argv else "apt"
@@ -808,13 +832,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         if plan.statuses:
-            import signal
-            import subprocess
-
-            # Ctrl+C reaches the command too, which ends when it has cleaned up. A
-            # handler, unlike SIG_IGN, is not inherited by it.
-            signal.signal(signal.SIGINT, lambda *_: None)
-            status = subprocess.call(plan.run)
+            status = _run_to_its_end(plan.run)
             return 128 - status if status < 0 else plan.statuses.get(status, status)
         os.execvp(plan.run[0], plan.run)
     except FileNotFoundError:
