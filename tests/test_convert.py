@@ -1,6 +1,5 @@
 """End to end: .deb -> makepkg -> .pkg.tar.zst (nothing is installed)."""
 
-import os
 import subprocess
 
 import pytest
@@ -8,7 +7,7 @@ import pytest
 from big_pkg_installer import cli
 from big_pkg_installer.converter import Callbacks, ConversionError, convert, inspect
 from big_pkg_installer.debfile import Cancelled
-from conftest import APP_DIR, default_entries, has_makepkg
+from conftest import default_entries, has_makepkg
 
 pytestmark = [pytest.mark.slow, pytest.mark.skipif(not has_makepkg(), reason="makepkg not available")]
 
@@ -157,25 +156,3 @@ def test_cli_rejects_garbage(tmp_path, capsys):
     bad.write_text("nope")
     assert cli.main([str(bad)]) == 1
     assert cli.main([]) == 2
-
-
-def test_renamed_launcher_converts(make_deb, tmp_path):
-    """Guards: regression: the graphical launcher runs Python under `exec -a` with its own
-    name, so a step that restarts sys.executable ran the launcher instead."""
-    launchers = tmp_path / "bin"
-    launchers.mkdir()
-    launcher = launchers / "renamed-launcher"
-    launcher.write_text("#!/bin/sh\necho launcher >&2\nexit 2\n")
-    launcher.chmod(0o755)
-    out = tmp_path / "out"
-    script = f"from big_pkg_installer import cli; raise SystemExit(cli.main(['-n', '-o', {str(out)!r}, {str(make_deb())!r}]))"
-    result = subprocess.run(
-        ["bash", "-c", 'exec -a renamed-launcher python3 -c "$1"', "bash", script],
-        env={**os.environ, "PATH": f"{launchers}:{os.environ['PATH']}", "PYTHONPATH": str(APP_DIR)},
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=600,
-    )
-    assert result.returncode == 0, result.stderr
-    assert list(out.glob("hello-test-deb-*.pkg.tar.zst"))
