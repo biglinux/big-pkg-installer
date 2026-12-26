@@ -744,3 +744,27 @@ msgstr "Скриптът {script} е написан на Lua за самия RPM
 
 msgid "The {script} script configures a DNF/YUM repository; that part has no effect on this system."
 msgstr "Скриптът {script} настройва хранилище на DNF/YUM; тази част не оказва влияние върху тази система."
+
+msgid "Installs the program inside a separate Ubuntu or Debian on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Инсталира програмата в отделна система Ubuntu или Debian на този компютър. Работи с повече програми, но първия път подготвя цяла система, която заема място на диска."
+
+msgid "Installs the program inside a separate Fedora or openSUSE on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Инсталира програмата в отделна система Fedora или openSUSE на този компютър. Работи с повече програми, но първия път подготвя цяла система, която заема място на диска."
+
+msgid "How to install it"
+msgstr "Как да се инсталира"
+
+msgid "Convert and install directly"
+msgstr "Преобразуване и директно инсталиране"
+
+msgid "Turns the package into a program of this system. It takes less space, but not every program works this way."
+msgstr "Превръща пакета в програма на тази система. Заема по-малко място, но не всяка програма работи така."
+
+msgid "Install in a separate system (Distrobox)"
+msgstr "Инсталиране в отделна система (Distrobox)"
+
+msgid "Install in a separate system"
+msgstr "Инсталиране в отделна система"
+
+msgid "Pamac could not be opened"
+msgstr "Pamac не можа да бъде отворен"

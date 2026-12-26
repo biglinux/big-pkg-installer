@@ -744,3 +744,27 @@ msgstr "Το σενάριο {script} είναι γραμμένο σε Lua για
 
 msgid "The {script} script configures a DNF/YUM repository; that part has no effect on this system."
 msgstr "Το σενάριο {script} ρυθμίζει ένα αποθετήριο DNF/YUM· αυτό το μέρος δεν έχει εφαρμογή σε αυτό το σύστημα."
+
+msgid "Installs the program inside a separate Ubuntu or Debian on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Εγκαθιστά το πρόγραμμα μέσα σε ένα ξεχωριστό σύστημα Ubuntu ή Debian σε αυτόν τον υπολογιστή. Λειτουργεί με περισσότερα προγράμματα, αλλά την πρώτη φορά προετοιμάζει ένα ολόκληρο σύστημα, που καταλαμβάνει χώρο στον δίσκο."
+
+msgid "Installs the program inside a separate Fedora or openSUSE on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Εγκαθιστά το πρόγραμμα μέσα σε ένα ξεχωριστό σύστημα Fedora ή openSUSE σε αυτόν τον υπολογιστή. Λειτουργεί με περισσότερα προγράμματα, αλλά την πρώτη φορά προετοιμάζει ένα ολόκληρο σύστημα, που καταλαμβάνει χώρο στον δίσκο."
+
+msgid "How to install it"
+msgstr "Πώς θα εγκατασταθεί"
+
+msgid "Convert and install directly"
+msgstr "Μετατροπή και απευθείας εγκατάσταση"
+
+msgid "Turns the package into a program of this system. It takes less space, but not every program works this way."
+msgstr "Μετατρέπει το πακέτο σε πρόγραμμα αυτού του συστήματος. Καταλαμβάνει λιγότερο χώρο, αλλά δεν λειτουργούν έτσι όλα τα προγράμματα."
+
+msgid "Install in a separate system (Distrobox)"
+msgstr "Εγκατάσταση σε ξεχωριστό σύστημα (Distrobox)"
+
+msgid "Install in a separate system"
+msgstr "Εγκατάσταση σε ξεχωριστό σύστημα"
+
+msgid "Pamac could not be opened"
+msgstr "Δεν ήταν δυνατό το άνοιγμα του Pamac"

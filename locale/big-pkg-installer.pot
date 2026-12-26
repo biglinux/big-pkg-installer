@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-pkg-installer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-08 00:43-0300\n"
+"POT-Creation-Date: 2026-12-20 04:28-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -166,10 +166,6 @@ msgid "The file is not a Debian package (missing ar header)."
 msgstr ""
 
 msgid "The Debian package is truncated or corrupted."
-msgstr ""
-
-#, python-brace-format
-msgid "The package could not be prepared: {detail}"
 msgstr ""
 
 #, python-brace-format
@@ -357,6 +353,24 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
+msgid "Installs the program inside a separate Ubuntu or Debian on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr ""
+
+msgid "Installs the program inside a separate Fedora or openSUSE on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr ""
+
+msgid "How to install it"
+msgstr ""
+
+msgid "Convert and install directly"
+msgstr ""
+
+msgid "Turns the package into a program of this system. It takes less space, but not every program works this way."
+msgstr ""
+
+msgid "Install in a separate system (Distrobox)"
+msgstr ""
+
 msgid "This may take a few moments…"
 msgstr ""
 
@@ -444,6 +458,9 @@ msgid "Close"
 msgstr ""
 
 msgid "Error details"
+msgstr ""
+
+msgid "Install in a separate system"
 msgstr ""
 
 msgid "Incompatible package"
@@ -534,6 +551,9 @@ msgid "The installation failed"
 msgstr ""
 
 msgid "An error happened while installing the package. See the details below."
+msgstr ""
+
+msgid "Pamac could not be opened"
 msgstr ""
 
 msgid "The application could not be started"
@@ -780,6 +800,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Command not found: {cmd}"
+msgstr ""
+
+#, python-brace-format
+msgid "The package could not be prepared: {detail}"
 msgstr ""
 
 msgid "The package's own scripts only register a software repository and an AppArmor profile for other distributions; they are not needed here."

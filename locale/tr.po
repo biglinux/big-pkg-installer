@@ -744,3 +744,27 @@ msgstr "{script} betiği RPM'in kendisi için Lua ile yazılmıştır ve atland�
 
 msgid "The {script} script configures a DNF/YUM repository; that part has no effect on this system."
 msgstr "{script} betiği bir DNF/YUM deposunu yapılandırır; bu kısmın bu sistemde etkisi yoktur."
+
+msgid "Installs the program inside a separate Ubuntu or Debian on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Programı bu bilgisayardaki ayrı bir Ubuntu veya Debian sisteminin içine kurar. Daha fazla programla çalışır, ancak ilk seferde tam bir sistem hazırlar ve bu da disk alanı kaplar."
+
+msgid "Installs the program inside a separate Fedora or openSUSE on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "Programı bu bilgisayardaki ayrı bir Fedora veya openSUSE sisteminin içine kurar. Daha fazla programla çalışır, ancak ilk seferde tam bir sistem hazırlar ve bu da disk alanı kaplar."
+
+msgid "How to install it"
+msgstr "Nasıl kurulacak"
+
+msgid "Convert and install directly"
+msgstr "Dönüştür ve doğrudan kur"
+
+msgid "Turns the package into a program of this system. It takes less space, but not every program works this way."
+msgstr "Paketi bu sistemin bir programına dönüştürür. Daha az yer kaplar, ancak her program bu şekilde çalışmaz."
+
+msgid "Install in a separate system (Distrobox)"
+msgstr "Ayrı bir sisteme kur (Distrobox)"
+
+msgid "Install in a separate system"
+msgstr "Ayrı bir sisteme kur"
+
+msgid "Pamac could not be opened"
+msgstr "Pamac açılamadı"

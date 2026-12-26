@@ -744,3 +744,27 @@ msgstr "A(z) {script} szkript az RPM saját használatára Lua nyelven íródott
 
 msgid "The {script} script configures a DNF/YUM repository; that part has no effect on this system."
 msgstr "A(z) {script} szkript egy DNF/YUM tárolót állít be; ennek a résznek nincs hatása ezen a rendszeren."
+
+msgid "Installs the program inside a separate Ubuntu or Debian on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "A programot ezen a számítógépen egy különálló Ubuntu vagy Debian rendszerbe telepíti. Több programmal működik, de első alkalommal egy teljes rendszert készít elő, ami lemezterületet foglal."
+
+msgid "Installs the program inside a separate Fedora or openSUSE on this computer. It works with more programs, but the first time it prepares a whole system, which takes disk space."
+msgstr "A programot ezen a számítógépen egy különálló Fedora vagy openSUSE rendszerbe telepíti. Több programmal működik, de első alkalommal egy teljes rendszert készít elő, ami lemezterületet foglal."
+
+msgid "How to install it"
+msgstr "A telepítés módja"
+
+msgid "Convert and install directly"
+msgstr "Átalakítás és közvetlen telepítés"
+
+msgid "Turns the package into a program of this system. It takes less space, but not every program works this way."
+msgstr "A csomagot ennek a rendszernek a programjává alakítja. Kevesebb helyet foglal, de nem minden program működik így."
+
+msgid "Install in a separate system (Distrobox)"
+msgstr "Telepítés különálló rendszerbe (Distrobox)"
+
+msgid "Install in a separate system"
+msgstr "Telepítés különálló rendszerbe"
+
+msgid "Pamac could not be opened"
+msgstr "A Pamac megnyitása nem sikerült"

@@ -23,15 +23,19 @@ depends=(
     'gtk4'
     'libadwaita'
 )
-optdepends=('pamac-gtk: open native packages suggested by the installer')
+optdepends=(
+    'pamac-gtk: open native packages suggested by the installer'
+    'pamac-distrobox-plugin: install a package in a separate system, with pamac-gtk'
+)
 checkdepends=('python-pytest' 'rpm-tools')
 # /usr/local/bin/{apt,apt-get,dnf,yum} moved here from biglinux-improve-compatibility;
 # older builds of that package still ship them.
 # Formerly "debtap-mod": the old package is replaced automatically and the
 # old commands (debtap-mod, debtap-gui, gdebi-gtk) still work.
-provides=("debtap-mod=${pkgver}")
-replaces=('debtap-mod')
-conflicts=('debtap-mod' 'biglinux-improve-compatibility<26.10.07')
+# rpmtoarch, the older .rpm converter, gives way to this package too.
+provides=("debtap-mod=${pkgver}" 'rpmtoarch')
+replaces=('debtap-mod' 'rpmtoarch')
+conflicts=('debtap-mod' 'rpmtoarch' 'biglinux-improve-compatibility<26.10.07')
 
 check() {
     if [ -d "${srcdir}/${pkgname}/${pkgname}" ]; then

@@ -1,11 +1,16 @@
+import os
 import re
 import shutil
+import signal
+import subprocess
+import sys
 
 import pytest
 
 from big_pkg_installer import pkgcompat
 from big_pkg_installer.elf import debian_arch
 from big_pkg_installer.pkgcompat import Style, render_help, render_plan, translate
+from conftest import APP_DIR
 
 needs_pacman = pytest.mark.skipif(not shutil.which("pacman"), reason="pacman not available")
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -201,6 +206,62 @@ def test_main_dry_run(monkeypatch, capsys, user_with_pamac):
     assert pkgcompat.main(["/usr/local/bin/apt", "install", "vlc"]) == 0
     err = capsys.readouterr().err
     assert "sudo pacman -S vlc" in err and "pamac install vlc" in err
+
+
+def _foreign_command(tmp_path, tool, *args, checker, script):
+    """The typed command, started as a person's shell does, with ``checker`` as
+    the only program that looks for updates, a stand-in running ``script``."""
+    fake = tmp_path / checker
+    fake.write_text(f"#!/bin/bash\n{script}\n")
+    fake.chmod(0o755)
+    return subprocess.Popen(
+        [sys.executable, "-m", "big_pkg_installer.pkgcompat", tool, *args],
+        env={**os.environ, "PATH": str(tmp_path), "PYTHONPATH": str(APP_DIR),
+             "BIG_PKG_COMPAT_FORCE": "1"},
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, start_new_session=True,
+    )
+
+
+@pytest.mark.parametrize(
+    "typed, checker, script, status",
+    [
+        (["apt", "update"], "pamac", "exit 0", 0),
+        (["apt", "update"], "pamac", "exit 100", 0),  # updates exist
+        (["apt", "update"], "pamac", "exit 4", 0),  # a source could not be asked
+        (["apt", "update"], "pamac", "exit 1", 1),
+        (["apt", "update"], "pamac", "kill -INT $$", 130),
+        (["apt", "update"], "checkupdates", "exit 2", 0),  # no updates
+        (["apt", "list", "--upgradable"], "pamac", "exit 100", 0),
+        (["dnf", "makecache"], "pamac", "exit 100", 0),
+        # dnf(8): check-update exits with 100 when there are updates, 0 when there are none.
+        (["dnf", "check-update"], "pamac", "exit 100", 100),
+        (["dnf", "check-update"], "checkupdates", "exit 0", 100),
+        (["dnf", "check-update"], "checkupdates", "exit 2", 0),
+        (["apt", "upgrade"], "pamac", "exit 4", 4),
+    ],
+)
+def test_update_check_status(tmp_path, typed, checker, script, status):
+    """The status decides whether "apt update && apt install vlc" goes on."""
+    with _foreign_command(tmp_path, *typed, checker=checker, script=script) as process:
+        assert process.wait(timeout=20) == status
+
+
+def test_interrupted_check_cleans_up(tmp_path):
+    cleanup = "trap '/usr/bin/sleep 0.6; echo cleaned; exit 130' INT\necho started\nwhile :; do /usr/bin/sleep 0.05; done"
+    with _foreign_command(tmp_path, "apt", "update", checker="pamac", script=cleanup) as process:
+        assert process.stdout.readline() == "started\n"
+        os.killpg(process.pid, signal.SIGINT)  # Ctrl+C reaches both processes
+        assert process.wait(timeout=20) == 130
+        assert process.stdout.read() == "cleaned\n"
+
+
+def test_ended_check_ends_the_command(tmp_path):
+    script = "trap 'echo ended; exit 143' TERM\necho started\nwhile :; do /usr/bin/sleep 0.05; done"
+    with _foreign_command(tmp_path, "apt", "update", checker="pamac", script=script) as process:
+        assert process.stdout.readline() == "started\n"
+        process.terminate()
+        assert process.wait(timeout=20) == 143
+        assert process.stdout.read() == "ended\n"
 
 
 def test_main_module_invocation(monkeypatch, capsys):
